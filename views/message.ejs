@@ -1,0 +1,85 @@
+<%- include ('partials/header') %>
+<h1 class="font-bold text-[1.5em] text-center"><%=title %></h1>
+<div class="w-1/2 m-[30px_auto]">
+
+    <div id="bodychat" class="flex flex-col h-125 p-2 mb-5 bg-gray-200 text-black overflow-scroll">
+    </div>
+
+    <div>
+        <form action="" method="post" id="formchat">
+            <div class="flex flex-col gap-2">
+                <div class="">
+                    <input type="text" id="nom" placeholder="Placez votre Nom" class="p-[12px_20px] border border-black rounded-[10px] text-[15px] flex-1 placeholder:text-[15px] placeholder:font-light">
+                </div>
+
+                <div class="flex-1">
+                    <input name="message" id="message" placeholder="Votre message" class="p-[12px_20px] border border-black  rounded-[10px] text-[15px] flex-1 placeholder:text-[15px] placeholder:font-light" >
+                </div>
+                <div>
+                    <button type="submit" class="bg-[rgb(62,141,215)] text-white p-[12px_20px] border-0 rounded-[10px] text-[15px] cursor-pointer">Envoyer</button>
+                </div>
+
+                <p id="typingIndicator" style="color: gray; font-style: italic; margin-left: 10px; min-height: 20px;"></p>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    formchat.addEventListener('submit', (e)=>{
+        e.preventDefault();
+        if(nom.value !== "" && message.value !== ""){
+            const data = {
+                nom: nom.value,
+                message: message.value
+            };
+            socket.emit('chat', data);
+            message.value = "";
+        }
+    })
+
+    socket.on('chat', (data)=>{ 
+        const p = document.createElement('p');
+        p.innerHTML = `<b>${data.nom}:</b> ${data.message}`;
+
+        p.style.cssText = `
+            background-color: ${data.nom === nom.value ? 'rgb(62,141,215)' : 'rgb(255,255,255)'};
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-right: 10px;
+            margin-left: 10px;
+            margin-bottom: 20px;
+            max-width: 300px;
+            color: ${data.nom === nom.value ? 'white' : 'black'};
+            align-self: ${data.nom === nom.value ? 'flex-start' : 'flex-end'};
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        `;
+
+        bodychat.appendChild(p);
+        bodychat.scrollTop = bodychat.scrollHeight;
+    })
+
+    const typingIndicator = document.getElementById('typingIndicator');
+    let typingTimeout;
+
+    message.addEventListener('input', () => {
+        socket.emit('typing', { nom: nom.value });
+    });
+
+    socket.on('typing', (data) => {
+        if (data.nom !== nom.value) {
+            typingIndicator.innerHTML = `${data.nom} est en train d'écrire...`;
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                typingIndicator.innerHTML = '';
+            }, 2000);
+        }
+    });
+
+</script>
+
+<%- include ('partials/footer') %>
+
