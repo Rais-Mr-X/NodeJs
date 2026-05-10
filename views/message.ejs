@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NexusChat — Interface Moderne</title>
+    <!-- Tailwind CSS v3 + Font Awesome 6 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 (gratuit) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Personnalisation du thème Tailwind (overrides subtils) -->
+    <link rel="stylesheet" href="/css/output.css">
+    <!-- <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-slide-up': 'fadeSlideUp 0.25s ease-out',
+                        'pulse-slow': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'typing': 'typingPulse 1.2s infinite',
+                    },
+                    keyframes: {
+                        fadeSlideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(12px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        typingPulse: {
+                            '0%, 60%, 100%': { transform: 'translateY(0)', opacity: '0.4' },
+                            '30%': { transform: 'translateY(-6px)', opacity: '1' },
+                        }
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        }
+    </script> -->
+    <style>
+        /* Scrollbar personnalisée + smooth */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+
+        /* Pour les animations de bulles */
+        .message-bubble {
+            transition: transform 0.1s ease, box-shadow 0.2s;
+        }
+
+        .message-bubble:hover {
+            transform: scale(1.01);
+        }
+
+        /* Auto-resize textarea fluide */
+        .auto-resize {
+            overflow: hidden;
+            resize: none;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 h-screen flex items-center justify-center font-sans antialiased">
+
+    <!-- Conteneur principal glassmorphique -->
+    <div
+        class="w-full max-w-6xl h-[96vh] mx-4 my-2 bg-white/40 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 flex flex-col overflow-hidden transition-all duration-300">
+
+        <!-- Header stylé avec effet glass -->
+        <div
+            class="bg-white/60 backdrop-blur-md border-b border-white/50 px-6 py-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Avatar badge animé -->
+                <div class="relative">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-tr from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-500/30">
+                        <i class="fas fa-comment-dots text-white text-xl"></i>
+                    </div>
+                    <div
+                        class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white animate-pulse">
+                    </div>
+                </div>
+                <div>
+                    <h1
+                        class="text-xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+                        <span class="font-extrabold uppercase">
+                            <%= username %>
+                        </span>
+                    </h1>
+                    <p class="text-xs text-slate-500 flex items-center gap-1"><i
+                            class="fas fa-circle text-emerald-500 text-[8px]"></i> Connecté · temps réel</p>
+                </div>
+            </div>
+            <form method="POST" action="/deconnexion" class="flex items-center gap-2">
+                <button type="submit"
+                    class="bg-white/60 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 flex items-center gap-2 shadow-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                        <path fill="#c91d1d"
+                            d="M6 2h9a2 2 0 0 1 2 2v1a1 1 0 0 1-2 0V4H6v16h9v-1a1 1 0 0 1 2 0v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2" />
+                        <path fill="#c91d1d"
+                            d="M16.795 16.295c.39.39 1.02.39 1.41 0l3.588-3.588a1 1 0 0 0 0-1.414l-3.588-3.588a.999.999 0 0 0-1.411 1.411L18.67 11H10a1 1 0 0 0 0 2h8.67l-1.876 1.884a1 1 0 0 0 .001 1.411" />
+                    </svg>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Zone des messages (scrollable) -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll">
+            <!-- Messages injectés dynamiquement ici -->
+            <div class="flex justify-center">
+                <div class="bg-white/50 backdrop-blur-sm px-4 py-1.5 rounded-full text-xs text-slate-500 shadow-sm">
+                    <i class="far fa-clock mr-1"></i> Aujourd'hui
+                </div>
+            </div>
+            <!-- Message exemple reçu -->
+            <div class="flex justify-start animate-fade-slide-up">
+                <div class="max-w-[80%] md:max-w-[70%]">
+                    <div
+                        class="bg-white/90 backdrop-blur-sm rounded-2xl rounded-bl-md px-4 py-2.5 shadow-md border border-white/60 message-bubble">
+                        <p class="text-gray-800 text-sm leading-relaxed">✨ Bienvenue sur NexusChat ! Interface moderne,
+                            échanges fluides et partage d'images intégré.</p>
+                        <div class="flex items-center justify-end gap-1 mt-1.5">
+                            <i class="far fa-clock text-[10px] text-gray-400"></i>
+                            <span class="text-[10px] text-gray-400">14:32</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Message exemple envoyé -->
+            <div class="flex justify-end animate-fade-slide-up">
+                <div class="max-w-[80%] md:max-w-[70%]">
+                    <div
+                        class="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl rounded-br-md px-4 py-2.5 shadow-lg shadow-blue-500/20 message-bubble">
+                        <p class="text-white text-sm leading-relaxed">Le design est incroyable ! J'adore le
+                            glassmorphism 🔥</p>
+                        <div class="flex items-center justify-end gap-1 mt-1.5">
+                            <i class="fas fa-check-double text-[10px] text-blue-200"></i>
+                            <span class="text-[10px] text-blue-200">14:33</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone de saisie avancée -->
+        <div class="bg-white/60 backdrop-blur-xl border-t border-white/50 p-4 transition-all">
+            <form id="chatForm" class="flex flex-col gap-2">
+                <!-- Prévisualisation image -->
+                <div id="imagePreviewContainer" class="hidden">
+                    <div
+                        class="inline-flex items-center gap-3 bg-black/20 backdrop-blur-md rounded-2xl p-2 border border-white/40">
+                        <img id="previewImage" class="w-14 h-14 object-cover rounded-xl shadow-md" src="#" alt="aperçu">
+                        <span class="text-xs text-white font-medium bg-black/30 px-2 py-1 rounded-full">Prêt à
+                            envoyer</span>
+                        <button type="button" id="removeImageBtn"
+                            class="bg-red-500/80 hover:bg-red-600 text-white rounded-full w-7 h-7 flex items-center justify-center transition-all">
+                            <i class="fas fa-times text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Input row moderne -->
+                <div
+                    class="flex items-end gap-2 bg-white/80 backdrop-blur-sm rounded-2xl border border-white/60 p-1.5 focus-within:ring-2 focus-within:ring-blue-400 focus-within:border-transparent transition-all">
+                    <!-- Bouton upload image -->
+                    <label
+                        class="cursor-pointer text-blue-600 hover:bg-blue-50 p-2 rounded-full transition-all duration-200">
+                        <i class="fas fa-image text-xl"></i>
+                        <input type="file" id="fileInput" class="hidden" accept="image/*">
+                    </label>
+
+                    <!-- Textarea automatique -->
+                    <textarea id="messageInput" rows="1" placeholder="Écrivez votre message..."
+                        class="flex-1 bg-transparent border-0 focus:ring-0 focus:outline-none text-gray-700 resize-none py-2 px-1 text-sm max-h-32 auto-resize"></textarea>
+
+                    <!-- Bouton envoyer -->
+                    <button type="submit" id="sendBtn"
+                        class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white p-2.5 rounded-full transition-all duration-200 shadow-md shadow-blue-500/30">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="text-xs text-slate-500 px-2 flex justify-between items-center">
+                    <span><i class="far fa-keyboard"></i> Entrée pour envoyer · Shift+Entrée pour saut de ligne</span>
+                    <span class="hidden md:inline-flex items-center gap-1"><i class="fas fa-image"></i> PNG, JPEG,
+                        GIF</span>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>

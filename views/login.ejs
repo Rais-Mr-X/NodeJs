@@ -1,0 +1,60 @@
+<%- include('partials/header1') %>
+    <div id="msg"></div>
+    <!-- Conteneur avec padding horizontal fixe (px-8) pour éviter que les enfants ne touchent les bords -->
+    <div
+        class="bg-white/95 backdrop-blur-sm px-6 py-8 md:px-10 md:py-10 rounded-3xl shadow-2xl w-full max-w-md flex justify-center items-center flex-col gap-2.5">
+
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <div class="bg-blue-100 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="log-in" class="text-blue-600 w-8 h-8"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Se connecter </h1>
+        </div> 
+
+        <form action="/user-login" method="POST" class="space-y-6 w-full space-x-3">
+
+            <!-- Email ou Username -->
+            <div class="space-y-1 w-full">
+                <label class="text-xs font-semibold text-gray-600  tracking-wider ml-1">Username</label>
+                <input type="text" name="username" required
+                    class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                    placeholder="Username">
+            </div>
+
+            <!-- Mot de passe -->
+            <div class="space-y-1 w-full my-3">
+                <label class="text-xs font-semibold text-gray-600  tracking-wider ml-1">Mot de
+                    passe</label>
+                <!-- <a href="#" class="text-xs font-bold text-blue-600 hover:text-blue-800">Oublié ?</a> -->
+                <input type="password" name="password" required
+                    class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all"
+                    placeholder="••••••••">
+            </div>
+
+            <!-- Se souvenir de moi
+            <div class="flex items-center ml-1">
+                <input type="checkbox" id="remember"
+                    class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
+                <label for="remember" class="ml-2 text-sm text-gray-600">Rester connecté</label>
+            </div> -->
+
+            <!-- Bouton Submit -->
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 hover:shadow-blue-300 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                    Se connecter
+                </button>
+        </form>
+
+        <p class="text-center text-sm text-gray-500 mt-8">
+            Pas encore de compte ? <a href="/signup"
+                class="text-blue-600 hover:text-blue-800 font-bold transition-colors">S'inscrire gratuitement</a>
+        </p>
+    </div>
+    <%- include('partials/footer1') %>
+    <script>
+        const msg = document.getElementById('msg')
+        if(message){
+            return msg.textContent = message
+        }
+    </script>

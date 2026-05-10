@@ -1,0 +1,92 @@
+<%- include('partials/header1') %>
+    <div class="bg-white/95 backdrop-blur-sm px-6 py-8 md:px-10 md:py-10 rounded-3xl shadow-2xl w-full max-w-md">
+        <!-- Header -->
+        <div class="text-center mb-10">
+            <div class="bg-blue-100 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-inner">
+                <i data-lucide="message-square" class="text-blue-600 w-8 h-8"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Rejoignez-nous</h1>
+            <p class="text-gray-500 mt-2 text-sm">Créez votre profil en moins d'une minute.</p>
+        </div>
+
+        <form action="/user-signup" method="POST" class="space-y-4">
+
+            <!-- Nom complet -->
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-gray-600 uppercase tracking-wider ml-1">Nom complet</label>
+                <div class="relative group">
+                    <div
+                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" name="nom" required
+                        class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                        placeholder="Jean Dupont">
+                </div>
+            </div>
+
+            <!-- Username -->
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-gray-600 uppercase tracking-wider ml-1">Pseudo</label>
+                <div class="relative group">
+                    <div
+                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                        <i data-lucide="at-sign" class="w-5 h-5"></i>
+                    </div>
+                    <input type="text" name="username" required
+                        class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                        placeholder="jdupont88">
+                </div>
+            </div>
+
+            <!-- Email -->
+            <div class="space-y-1">
+                <label class="text-xs font-semibold text-gray-600 uppercase tracking-wider ml-1">Email</label>
+                <div class="relative group">
+                    <div
+                        class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400 group-focus-within:text-blue-500 transition-colors">
+                        <i data-lucide="mail" class="w-5 h-5"></i>
+                    </div>
+                    <input type="email" name="email" required
+                        class="w-full pl-10 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all placeholder:text-gray-400"
+                        placeholder="jean@exemple.com">
+                </div>
+            </div>
+
+            <!-- Mots de passe -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-gray-600 uppercase tracking-wider ml-1 text-nowrap">Mot de
+                        passe</label>
+                    <input type="password" name="password" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all"
+                        placeholder="••••••••">
+                </div>
+                <div class="space-y-1">
+                    <label
+                        class="text-xs font-semibold text-gray-600 uppercase tracking-wider ml-1">Confirmation</label>
+                    <input type="password" name="password-confirmation" required
+                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 outline-none transition-all"
+                        placeholder="••••••••">
+                </div>
+            </div>
+
+            <!-- Bouton Submit -->
+            <div class="pt-4">
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-200 hover:shadow-blue-300 transition-all transform active:scale-95 flex items-center justify-center gap-2">
+                    Créer mon compte
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </form>
+
+        <div class="flex justify-center items-center py-3">
+            <p class="text-center my-5 text-sm text-gray-500 mt-8">
+                Déjà membre ? <a href="/login"
+                    class="text-blue-600 hover:text-blue-800 font-bold transition-colors">Connectez-vous
+                    ici</a>
+            </p>
+        </div>
+    </div>
+    <%- include('partials/footer1') %>
