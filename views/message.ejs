@@ -163,7 +163,7 @@
 
         <!-- Zone de saisie avancée -->
         <div class="bg-white/60 backdrop-blur-xl border-t border-white/50 p-4 transition-all">
-            <form id="chatForm" class="flex flex-col gap-2">
+            <form id="chatForm" class="flex flex-col gap-2" method="POST" action="/send-message" enctype="multipart/form-data">
                 <!-- Prévisualisation image -->
                 <div id="imagePreviewContainer" class="hidden">
                     <div
@@ -185,16 +185,16 @@
                     <label
                         class="cursor-pointer text-blue-600 hover:bg-blue-50 p-2 rounded-full transition-all duration-200">
                         <i class="fas fa-image text-xl"></i>
-                        <input type="file" id="fileInput" class="hidden" accept="image/*">
+                        <input type="file" id="fileInput" name="file"  class="hidden" accept="image/*">
                     </label>
-
+                    <input type="hidden" name="idUserRecep" value="<%= userRecep %>">
                     <!-- Textarea automatique -->
-                    <textarea id="messageInput" rows="1" placeholder="Écrivez votre message..."
+                    <textarea id="messageInput" rows="1" placeholder="Écrivez votre message..." name="content"
                         class="flex-1 bg-transparent border-0 focus:ring-0 focus:outline-none text-gray-700 resize-none py-2 px-1 text-sm max-h-32 auto-resize"></textarea>
 
                     <!-- Bouton envoyer -->
                     <button type="submit" id="sendBtn"
-                        class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white p-2.5 rounded-full transition-all duration-200 shadow-md shadow-blue-500/30">
+                        class="bg-gradient-to-r from-blue-60 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white p-2.5 rounded-full transition-all duration-200 shadow-md shadow-blue-500/30">
                         <i class="fas fa-paper-plane"></i>
                     </button>
                 </div>
@@ -206,6 +206,36 @@
             </form>
         </div>
     </div>
-</body>
+    <script>
+        const imagePreviewContainer = document.getElementById('imagePreviewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const removeImageBtn = document.getElementById('removeImageBtn');
+        const fileInput = document.getElementById('fileInput');
+        function currentImageDataUrl(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                if (!file.type.startsWith('image/')) {
+                    alert("Veuillez sélectionner un fichier image (jpg, png, gif, webp)");
+                    fileInput.value = '';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentImageDataUrl = e.target.result;
+                    previewImage.src = currentImageDataUrl;
+                    imagePreviewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
 
+            function removeImageSelection() {
+                currentImageDataUrl = null;
+                imagePreviewContainer.classList.add('hidden');
+                previewImage.src = '#';
+                fileInput.value = '';
+            }
+        fileInput.addEventListener('change', currentImageDataUrl)
+        removeImageBtn.addEventListener('click', removeImageSelection)
+    </script>
+</body>
 </html>

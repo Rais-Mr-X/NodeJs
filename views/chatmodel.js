@@ -198,7 +198,7 @@ function simulateReply(originalText, hasImage) {
 }
 
 // Gestion de la prévisualisation d'image
-function handleImagePreview(event) {
+function currentImageDataUrl(event) {
     const file = event.target.files[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
@@ -278,7 +278,7 @@ function initDemoMessages() {
 }
 
 // Événements
-fileInput.addEventListener('change', handleImagePreview);
+fileInput.addEventListener('change', currentImageDataUrl);
 removeImageBtn.addEventListener('click', removeImageSelection);
 chatForm.addEventListener('submit', onSubmit);
 messageInput.addEventListener('input', autoResizeTextarea);

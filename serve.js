@@ -85,15 +85,6 @@ const authMiddleware = (req, res, next) => {
     }
     next();
 };
-// const authMiddleware = (req, res, next) => {
-//     if (!req.session.users) {
-//         if (req.xhr || req.headers.accept?.includes('application/json')) {
-//             return res.status(401).json({ message: 'Non autorisé' });
-//         }
-//         return res.redirect('/login');
-//     }
-//     next();
-// };
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
@@ -127,7 +118,8 @@ app.get('/message/:id', (req, res) => {
         id: id, 
         currentUser: req.session.users,
         id: req.session.users.id,
-        username: req.session.users.username
+        username: req.session.users.username,
+        userRecep: id,
     });
 })
 
@@ -139,25 +131,14 @@ app.get('/voir-users', (req, res) => {
     res.json(rows)
     })
 })
-
-// app.get('/list-contact', authMiddleware, (req, res) => {
-//     const currentUserId = req.session.users.id; // L'ID de celui qui est connecté
-
-//     // On sélectionne tout SAUF l'utilisateur actuel
-//     const query = `SELECT id, nom, username, email FROM users WHERE id != ?`;
-
-//     db.all(query, [currentUserId], (err, rows) => {
-//         if (err) {
-//             return res.status(500).json({ error: err.message });
-//         }
-        
-//         res.render('listcontact', {
-//             users: rows,
-//             currentUser: req.session.users // Pour afficher son nom sur la page
-//         });
-//     });
-// });
-
+app.get('/voir-messages', (req, res) => {
+    db.all(`SELECT * FROM messages`, [], (err, rows) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+    res.json(rows)
+    })
+})
 
 app.get('/list-contact', (req, res) => {
     if (!req.session.users) {
@@ -218,11 +199,6 @@ app.post('/user-login', (req, res) => {
             req.session.users = { id: users.id, username: users.username }
             
             return res.redirect('/list-contact');
-            // return res.render('listcontact', {
-            //     id: users.id,
-            //     username: users.username 
-            // })
-            //return res.json({ message: "Connexion réussie", id: users.id, username: users.username }); // Ajoute ceci
         }
         else {
             res.status(401).json({
@@ -231,32 +207,6 @@ app.post('/user-login', (req, res) => {
         }
     })
 })
-
-// app.post('/user-login', (req, res) => {
-//     const { username, password } = req.body;
-
-//     db.get(`SELECT * FROM users WHERE username = ?`, [username], async (err, userFound) => {
-//         if (err || !userFound) {
-//             return res.render('login', { message: "Utilisateur non trouvé" });
-//         }
-
-//         const match = await bcrypt.compare(password, userFound.password);
-        
-//         if (match) {
-//             req.session.users = { id: userFound.id, username: userFound.username };
-            
-//             // Sauvegarde explicite de la session avant redirection
-//             req.session.save((err) => {
-//                 if (err) {
-//                     return res.render('login', { message: "Erreur de connexion" });
-//                 }
-//                 return res.redirect('/list-contact');
-//             });
-//         } else {
-//             return res.render('login', { message: "Mot de passe incorrect" });
-//         }
-//     });
-// });
 
 io.on('connection', (socket) => {
     console.log('Un utilisateur est connecté');
