@@ -1,5 +1,12 @@
 <%- include('partials/header1') %>
-    <div id="msg"></div>
+<% if (locals.message) { %>
+    <div id="msg" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 animate-fade-in">
+        <div class="bg-red-500 text-white px-6 py-3 rounded-xl shadow-lg flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5"></i>
+            <span><%= message %></span>
+        </div>
+    </div>
+<% } %>
     <!-- Conteneur avec padding horizontal fixe (px-8) pour éviter que les enfants ne touchent les bords -->
     <div
         class="bg-white/95 backdrop-blur-sm px-6 py-8 md:px-10 md:py-10 rounded-3xl shadow-2xl w-full max-w-md flex justify-center items-center flex-col gap-2.5">
@@ -53,8 +60,13 @@
     </div>
     <%- include('partials/footer1') %>
     <script>
-        const msg = document.getElementById('msg')
-        if(message){
-            return msg.textContent = message
-        }
+        // Auto-disparition du message après 3 secondes
+            const msgDiv = document.getElementById('msg');
+            if (msgDiv) {
+                setTimeout(() => {
+                    msgDiv.style.opacity = '0';
+                    msgDiv.style.transition = 'opacity 0.5s';
+                    setTimeout(() => msgDiv.remove(), 500);
+                }, 3000);
+           }
     </script>

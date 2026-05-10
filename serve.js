@@ -73,7 +73,7 @@ app.use(session({
     resave: false,
     saveUninitialized: false,
     cookie: {
-        secure: process.env.NODE_ENV === 'development',
+        secure: false,
         maxAge: 24 * 60 * 60 * 1000
     } // 24 hours
   }));
@@ -85,6 +85,15 @@ const authMiddleware = (req, res, next) => {
     }
     next();
 };
+// const authMiddleware = (req, res, next) => {
+//     if (!req.session.users) {
+//         if (req.xhr || req.headers.accept?.includes('application/json')) {
+//             return res.status(401).json({ message: 'Non autorisé' });
+//         }
+//         return res.redirect('/login');
+//     }
+//     next();
+// };
 
 app.set('view engine', 'ejs');
 app.use(express.static('public'));
@@ -95,7 +104,7 @@ app.use(express.json());
 
 
 app.get('/', (req, res) => {
-    res.render('home')
+    res.render('login')
 })
 
 app.get('/login', (req, res) => {
@@ -105,26 +114,72 @@ app.get('/login', (req, res) => {
 app.get('/signup', (req, res) => {
     res.render('signup')
 })
-app.get('/message', (req, res) => {
+
+app.get('/message/:id', (req, res) => {
+    const id = Number(req.params.id)
     if (!req.session.users) {
         return res.render('login', {
             title: "Pas d'accès", 
-            message: "Connecter vous si vous avez un compte sinon créez un compte"
+            message: "Connectez-vous ou créez un compte",
         })
-       // return res.status(401).json({ message: 'Unauthorized' });
     }
-    res.json({ message: 'Profile accessed', user: req.session.users });
-    //res.render('message')
+    res.render('message', { 
+        id: id, 
+        currentUser: req.session.users,
+        id: req.session.users.id,
+        username: req.session.users.username
+    });
 })
+
 app.get('/voir-users', (req, res) => {
     db.all(`SELECT * FROM users`, [], (err, rows) => {
         if (err) {
             return res.status(500).json({ error: err.message });
         }
-        res.json(rows)
+    res.json(rows)
     })
-
 })
+
+// app.get('/list-contact', authMiddleware, (req, res) => {
+//     const currentUserId = req.session.users.id; // L'ID de celui qui est connecté
+
+//     // On sélectionne tout SAUF l'utilisateur actuel
+//     const query = `SELECT id, nom, username, email FROM users WHERE id != ?`;
+
+//     db.all(query, [currentUserId], (err, rows) => {
+//         if (err) {
+//             return res.status(500).json({ error: err.message });
+//         }
+        
+//         res.render('listcontact', {
+//             users: rows,
+//             currentUser: req.session.users // Pour afficher son nom sur la page
+//         });
+//     });
+// });
+
+
+app.get('/list-contact', (req, res) => {
+    if (!req.session.users) {
+        //console.log(`dfghjkl`)
+        return res.render('login')
+    } 
+        // On sélectionne tout SAUF l'utilisateur actuel
+        const query = `SELECT id, nom, username, email FROM users WHERE id != ?`;
+        const currentUserId = req.session.users.id;
+        db.all(query, [currentUserId], (err, rows) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+            console.log(req.session.users)
+            res.render('listcontact', {
+                users: rows,
+                id: req.session.users.id,
+                username: req.session.users.username,
+            })
+        })
+})
+
 app.post('/user-signup', async (req, res) => {
     const { username, nom, password, email } = req.body
     const lavelHash = 10; // Niveau de complexité du hash
@@ -146,6 +201,7 @@ app.post('/user-signup', async (req, res) => {
         res.status(500).json({ message: "Erreur serveur" });
     }
 })
+
 app.post('/user-login', (req, res) => {
     const { username, password } = req.body
     // Chercher l'utilisateur par son username
@@ -160,10 +216,12 @@ app.post('/user-login', (req, res) => {
         if (cryptedPassword) {
             //creation de la session
             req.session.users = { id: users.id, username: users.username }
-            return res.render('message', {
-                id: users.id,
-                username: users.username 
-            })
+            
+            return res.redirect('/list-contact');
+            // return res.render('listcontact', {
+            //     id: users.id,
+            //     username: users.username 
+            // })
             //return res.json({ message: "Connexion réussie", id: users.id, username: users.username }); // Ajoute ceci
         }
         else {
@@ -173,6 +231,32 @@ app.post('/user-login', (req, res) => {
         }
     })
 })
+
+// app.post('/user-login', (req, res) => {
+//     const { username, password } = req.body;
+
+//     db.get(`SELECT * FROM users WHERE username = ?`, [username], async (err, userFound) => {
+//         if (err || !userFound) {
+//             return res.render('login', { message: "Utilisateur non trouvé" });
+//         }
+
+//         const match = await bcrypt.compare(password, userFound.password);
+        
+//         if (match) {
+//             req.session.users = { id: userFound.id, username: userFound.username };
+            
+//             // Sauvegarde explicite de la session avant redirection
+//             req.session.save((err) => {
+//                 if (err) {
+//                     return res.render('login', { message: "Erreur de connexion" });
+//                 }
+//                 return res.redirect('/list-contact');
+//             });
+//         } else {
+//             return res.render('login', { message: "Mot de passe incorrect" });
+//         }
+//     });
+// });
 
 io.on('connection', (socket) => {
     console.log('Un utilisateur est connecté');
@@ -212,7 +296,8 @@ app.post('/deconnexion', (req, res) => {
         if (err) {
             return res.status(500).json({ message: 'Logout failed' });
         }
-     res.render('login')
+        res.clearCookie('connect.sid'); // Nom par défaut du cookie de session
+        res.render('login')
     })
 })
 const PORT = 4000;

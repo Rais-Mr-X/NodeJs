@@ -311,3 +311,267 @@ function scheduleFriendlyReminder() {
 }
 scheduleFriendlyReminder();
 // </script>
+
+
+
+// <script>
+//         // ========================
+//         // LISTE DE CONTACTS FRONT-END (DYNAMIQUE, TAILWIND + DESIGN MODERNE)
+//         // ========================
+
+//         // Données mockées des contacts
+//         let contacts = [
+//             { id: 1, name: "Emma Laurent", email: "emma.l@exemple.com", avatar: null, status: "online", lastSeen: "En ligne", unread: 2 },
+//             { id: 2, name: "Thomas Dubois", email: "thomas.d@exemple.com", avatar: null, status: "online", lastSeen: "En ligne", unread: 0 },
+//             { id: 3, name: "Sarah K.", email: "sarah.k@exemple.com", avatar: null, status: "away", lastSeen: "Absent(e)", unread: 0 },
+//             { id: 4, name: "Julien Moreau", email: "julien.m@exemple.com", avatar: null, status: "offline", lastSeen: "Il y a 2h", unread: 5 },
+//             { id: 5, name: "Léa Benali", email: "lea.b@exemple.com", avatar: null, status: "online", lastSeen: "En ligne", unread: 0 },
+//             { id: 6, name: "Nicolas R.", email: "nico.r@exemple.com", avatar: null, status: "offline", lastSeen: "Hier", unread: 1 },
+//             { id: 7, name: "Camille V.", email: "camille.v@exemple.com", avatar: null, status: "online", lastSeen: "En ligne", unread: 0 },
+//             { id: 8, name: "Antoine G.", email: "antoine.g@exemple.com", avatar: null, status: "away", lastSeen: "Dernière activité 15 min", unread: 0 }
+//         ];
+
+//         let selectedContactId = null;
+
+//         // Éléments DOM
+//         const contactsListEl = document.getElementById('contactsList');
+//         const searchInput = document.getElementById('searchInput');
+//         const onlineCountSpan = document.getElementById('onlineCount');
+//         const totalCountSpan = document.getElementById('totalCount');
+//         const selectedNameEl = document.getElementById('selectedName');
+//         const selectedStatusEl = document.getElementById('selectedStatus');
+//         const selectedAvatarEl = document.getElementById('selectedAvatar');
+//         const selectedStatusDot = document.getElementById('selectedStatusDot');
+//         const chatMessagesPreview = document.getElementById('chatMessagesPreview');
+//         const addContactBtn = document.getElementById('addContactBtn');
+//         const addContactModal = document.getElementById('addContactModal');
+//         const closeModalBtn = document.getElementById('closeModalBtn');
+//         const confirmAddContact = document.getElementById('confirmAddContact');
+//         const newContactName = document.getElementById('newContactName');
+//         const newContactEmail = document.getElementById('newContactEmail');
+//         const newContactStatus = document.getElementById('newContactStatus');
+
+//         // Helper: déterminer la couleur/icône de statut
+//         function getStatusBadge(status) {
+//             switch (status) {
+//                 case 'online': return { color: 'bg-emerald-500', text: 'En ligne', icon: 'fa-circle', pulse: true };
+//                 case 'away': return { color: 'bg-amber-500', text: 'Absent', icon: 'fa-clock', pulse: false };
+//                 default: return { color: 'bg-gray-400', text: 'Hors ligne', icon: 'fa-circle', pulse: false };
+//             }
+//         }
+
+//         // Mettre à jour les compteurs
+//         function updateCounters() {
+//             const onlineCount = contacts.filter(c => c.status === 'online').length;
+//             onlineCountSpan.textContent = onlineCount;
+//             totalCountSpan.textContent = contacts.length;
+//         }
+
+//         // Rendu de la liste des contacts (avec recherche)
+//         function renderContactsList() {
+//             const searchTerm = searchInput.value.toLowerCase().trim();
+//             let filteredContacts = contacts.filter(contact =>
+//                 contact.name.toLowerCase().includes(searchTerm) ||
+//                 contact.email.toLowerCase().includes(searchTerm)
+//             );
+
+//             if (filteredContacts.length === 0) {
+//                 contactsListEl.innerHTML = `
+//                     <div class="text-center py-12 text-slate-400 text-sm animate-fade-in">
+//                         <i class="fas fa-user-slash text-3xl mb-2 opacity-50"></i>
+//                         <p>Aucun contact trouvé</p>
+//                     </div>
+//                 `;
+//                 return;
+//             }
+
+//             contactsListEl.innerHTML = filteredContacts.map(contact => {
+//                 const statusInfo = getStatusBadge(contact.status);
+//                 const isSelected = (selectedContactId === contact.id);
+//                 const initialLetter = contact.name.charAt(0).toUpperCase();
+//                 // avatar coloré par déterminisme
+//                 const avatarColors = ['from-blue-500 to-cyan-500', 'from-purple-500 to-pink-500', 'from-emerald-500 to-teal-500', 'from-amber-500 to-orange-500', 'from-indigo-500 to-blue-600'];
+//                 const colorIdx = contact.id % avatarColors.length;
+
+//                 return `
+//                     <div class="contact-card cursor-pointer rounded-xl p-3 flex items-center gap-3 transition-all ${isSelected ? 'contact-selected bg-white/50' : 'hover:bg-white/40'}" data-contact-id="${contact.id}">
+//                         <div class="relative flex-shrink-0">
+//                             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${avatarColors[colorIdx]} flex items-center justify-center shadow-md text-white font-bold text-lg">
+//                                 ${initialLetter}
+//                             </div>
+//                             <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 ${statusInfo.color} rounded-full border-2 border-white ${statusInfo.pulse ? 'online-dot' : ''}"></div>
+//                         </div>
+//                         <div class="flex-1 min-w-0">
+//                             <div class="flex justify-between items-start">
+//                                 <h3 class="font-semibold text-slate-800 text-sm truncate">${escapeHtml(contact.name)}</h3>
+//                                 ${contact.unread > 0 ? `<span class="bg-blue-500 text-white text-[10px] font-bold rounded-full px-2 py-0.5">${contact.unread}</span>` : ''}
+//                             </div>
+//                             <p class="text-xs text-slate-400 truncate">${escapeHtml(contact.email)}</p>
+//                             <div class="flex items-center gap-1 mt-0.5">
+//                                 <i class="fas ${statusInfo.icon} text-[8px] ${contact.status === 'online' ? 'text-emerald-500' : (contact.status === 'away' ? 'text-amber-500' : 'text-gray-400')}"></i>
+//                                 <span class="text-[10px] text-slate-400">${statusInfo.text}</span>
+//                                 ${contact.status !== 'online' ? `<span class="text-[10px] text-slate-300 ml-1">· ${contact.lastSeen}</span>` : ''}
+//                             </div>
+//                         </div>
+//                     </div>
+//                 `;
+//             }).join('');
+
+//             // Réattacher les événements de clic sur les contacts
+//             document.querySelectorAll('.contact-card').forEach(card => {
+//                 card.addEventListener('click', (e) => {
+//                     const id = parseInt(card.dataset.contactId);
+//                     selectContact(id);
+//                 });
+//             });
+//         }
+
+//         // Fonction pour sélectionner un contact et mettre à jour le panneau de droite
+//         function selectContact(contactId) {
+//             const contact = contacts.find(c => c.id === contactId);
+//             if (!contact) return;
+//             selectedContactId = contactId;
+//             renderContactsList(); // refresh la surbrillance
+
+//             // Mise à jour du header de chat
+//             const initialLetter = contact.name.charAt(0).toUpperCase();
+//             const statusInfo = getStatusBadge(contact.status);
+//             selectedNameEl.textContent = contact.name;
+//             selectedStatusEl.innerHTML = `<i class="fas ${statusInfo.icon} text-[8px] mr-1"></i> ${statusInfo.text}${contact.status !== 'online' ? ` · ${contact.lastSeen}` : ''}`;
+//             selectedAvatarEl.innerHTML = `<span class="text-white font-bold text-xl">${initialLetter}</span>`;
+//             selectedAvatarEl.className = `w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center shadow-md`;
+//             selectedStatusDot.className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 ${statusInfo.color} rounded-full border-2 border-white ${statusInfo.pulse ? 'online-dot' : ''}`;
+
+//             // Mise à jour de la zone de message (simulation)
+//             chatMessagesPreview.innerHTML = `
+//                 <div class="flex justify-center mb-3">
+//                     <div class="bg-white/50 backdrop-blur-sm px-3 py-1 rounded-full text-xs text-slate-500">
+//                         <i class="far fa-comment-dots mr-1"></i> Conversation avec ${escapeHtml(contact.name)}
+//                     </div>
+//                 </div>
+//                 <div class="space-y-3 animate-fade-in">
+//                     <div class="flex justify-start">
+//                         <div class="max-w-[75%] bg-white/80 rounded-2xl rounded-bl-md px-4 py-2 shadow-sm">
+//                             <p class="text-sm text-gray-700">👋 Salut ! Comment ça va ?</p>
+//                             <span class="text-[9px] text-gray-400 mt-1 block">14:23</span>
+//                         </div>
+//                     </div>
+//                     <div class="flex justify-end">
+//                         <div class="max-w-[75%] bg-blue-600 text-white rounded-2xl rounded-br-md px-4 py-2 shadow-md">
+//                             <p class="text-sm">Super content de discuter avec toi !</p>
+//                             <span class="text-[9px] text-blue-200 mt-1 block text-right">14:24</span>
+//                         </div>
+//                     </div>
+//                     <div class="flex justify-start">
+//                         <div class="max-w-[75%] bg-white/80 rounded-2xl rounded-bl-md px-4 py-2 shadow-sm">
+//                             <p class="text-sm text-gray-700">✨ L'interface des contacts est magnifique.</p>
+//                             <span class="text-[9px] text-gray-400 mt-1 block">14:25</span>
+//                         </div>
+//                     </div>
+//                 </div>
+//             `;
+//             // scroll en bas
+//             chatMessagesPreview.scrollTop = chatMessagesPreview.scrollHeight;
+//         }
+
+//         // Ajouter un contact
+//         function addContact(name, email, status) {
+//             if (!name.trim()) {
+//                 alert("Veuillez entrer un nom");
+//                 return false;
+//             }
+//             const newId = Math.max(...contacts.map(c => c.id), 0) + 1;
+//             const newContact = {
+//                 id: newId,
+//                 name: name.trim(),
+//                 email: email.trim() || `${name.toLowerCase().replace(/\s/g, '')}@contact.com`,
+//                 avatar: null,
+//                 status: status,
+//                 lastSeen: status === 'online' ? "En ligne" : (status === 'away' ? "Absent" : "Hors ligne"),
+//                 unread: 0
+//             };
+//             contacts.push(newContact);
+//             updateCounters();
+//             renderContactsList();
+//             return true;
+//         }
+
+//         // Helper escapeHtml
+//         function escapeHtml(str) {
+//             if (!str) return '';
+//             return str.replace(/[&<>]/g, function (m) {
+//                 if (m === '&') return '&amp;';
+//                 if (m === '<') return '&lt;';
+//                 if (m === '>') return '&gt;';
+//                 return m;
+//             });
+//         }
+
+//         // Filtre recherche en temps réel
+//         searchInput.addEventListener('input', () => {
+//             renderContactsList();
+//         });
+
+//         // Modal ajout contact
+//         addContactBtn.addEventListener('click', () => {
+//             addContactModal.classList.remove('hidden');
+//             newContactName.value = '';
+//             newContactEmail.value = '';
+//             newContactStatus.value = 'online';
+//         });
+
+//         function closeModal() {
+//             addContactModal.classList.add('hidden');
+//         }
+
+//         closeModalBtn.addEventListener('click', closeModal);
+//         addContactModal.addEventListener('click', (e) => {
+//             if (e.target === addContactModal) closeModal();
+//         });
+
+//         confirmAddContact.addEventListener('click', () => {
+//             const name = newContactName.value;
+//             const email = newContactEmail.value;
+//             const status = newContactStatus.value;
+//             if (addContact(name, email, status)) {
+//                 closeModal();
+//                 // message toast intuitif
+//                 alert(`${name} a été ajouté à vos contacts`);
+//             }
+//         });
+
+//         // Bouton logout juste pour l'animation
+//         document.getElementById('logoutBtn')?.addEventListener('click', () => {
+//             alert("Déconnexion simulée · Merci d'avoir utilisé l'interface contacts !");
+//         });
+
+//         // Initialisation
+//         function init() {
+//             updateCounters();
+//             renderContactsList();
+//             // Sélectionner un contact par défaut? (non pour laisser vide)
+//             selectedContactId = null;
+//             // Mettre un placeholder
+//         }
+
+//         init();
+
+//         // Simuler un changement de statut toutes les X secondes? optionnel pour dynamisme
+//         // Petit effet pour rendre le temps réel plus attrayant
+//         setInterval(() => {
+//             // bascule aléatoire d'un contact entre online/offline (juste pour montrer l'aspect vivant)
+//             const randomIndex = Math.floor(Math.random() * contacts.length);
+//             const randomContact = contacts[randomIndex];
+//             if (randomContact && randomContact.id !== 1) { // évite de modifier l'utilisateur factice
+//                 const newStatus = randomContact.status === 'online' ? 'away' : 'online';
+//                 randomContact.status = newStatus;
+//                 randomContact.lastSeen = newStatus === 'online' ? "En ligne" : (newStatus === 'away' ? "Absent" : "Il y a 5min");
+//                 updateCounters();
+//                 renderContactsList();
+//                 // si le contact sélectionné change de statut, rafraîchir l'en-tête
+//                 if (selectedContactId === randomContact.id) {
+//                     selectContact(selectedContactId);
+//                 }
+//             }
+//         }, 12000);
+//     </script></script>

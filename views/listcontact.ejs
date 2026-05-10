@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Contacts · NexusChat</title>
+    <!-- Tailwind CSS v3 + Font Awesome 6 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts (Inter) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap"
+        rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'Segoe UI', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                        'slide-in': 'slideIn 0.25s ease-out',
+                        'pulse-ring': 'pulseRing 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideIn: {
+                            '0%': { transform: 'translateX(-12px)', opacity: '0' },
+                            '100%': { transform: 'translateX(0)', opacity: '1' },
+                        },
+                        pulseRing: {
+                            '0%, 100%': { transform: 'scale(1)', opacity: '1' },
+                            '50%': { transform: 'scale(1.15)', opacity: '0.7' },
+                        }
+                    },
+                    backdropBlur: {
+                        xs: '2px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar moderne */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.4);
+            border-radius: 10px;
+        }
+
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(59, 130, 246, 0.6);
+        }
+
+        /* Effet de transition sur les cartes contacts */
+        .contact-card {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .contact-card:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Statut en ligne animé */
+        .online-dot {
+            box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+            animation: pulse-green 1.8s infinite;
+        }
+
+        @keyframes pulse-green {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+            }
+
+            70% {
+                box-shadow: 0 0 0 4px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        /* Effet de sélection */
+        .contact-selected {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.1));
+            border-left: 3px solid #3b82f6;
+        }
+
+        /* Avatar placeholder gradient */
+        .avatar-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+
+<body
+    class="bg-gradient-to-br from-slate-100 via-blue-50 to-indigo-100 font-sans antialiased h-screen flex items-center justify-center p-4">
+
+    <div
+        class="w-full max-w-5xl h-[94vh] bg-white/30 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden flex flex-col md:flex-row transition-all duration-300">
+
+        <!-- ========== PANEL LATÉRAL DES CONTACTS (list) ========== -->
+        <div class="w-full md:w-96 bg-white/40 backdrop-blur-md border-r border-white/50 flex flex-col h-full">
+
+            <!-- Header contacts avec recherche -->
+            <div class="p-5 pb-3 border-b border-white/50">
+                <div class="flex items-center justify-between mb-4">
+
+                    <div>
+                        <h1
+                            class="text-2xl font-bold bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+                            <i class="fas fa-users text-blue-500 mr-2"></i>Contacts
+                        </h1>
+                        <!-- <p class="text-xs text-slate-500 mt-0.5"><span id="onlineCount">3</span> en ligne · <span
+                                id="totalCount">8</span> contacts</p> -->
+                    </div>
+                </div>
+
+                <!-- Barre de recherche moderne -->
+                <div class="relative">
+                    <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" placeholder="Rechercher un contact..."
+                        class="w-full bg-white/60 backdrop-blur-sm border border-white/60 rounded-2xl py-2.5 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent transition-all placeholder:text-slate-400 text-slate-700">
+                </div>
+            </div>
+
+            <!-- Liste des contacts (scrollable) users -->
+            <div id="contactsList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1.5">
+                <!-- Les contacts seront injectés ici dynamiquement -->
+                <% users.forEach((user)=> { %>
+                    <div
+                        class="contact-card cursor-pointer rounded-xl p-3 flex items-center gap-3 transition-all"
+                        data-contact-id="${contact.id}">
+                        <div class="relative flex-shrink-0">
+                            <div
+                                class="w-12 h-12 rounded-2xl uppercase bg-gradient-to-br flex items-center justify-center shadow-md text-black font-bold text-lg">
+                                <%= user.nom.charAt(0) %>
+                            </div>
+                            <div class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white">
+                            </div>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-start">
+                                <h3 class="font-semibold text-slate-800 text-sm truncate">
+                                    <%= user.nom %>
+                                </h3>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate">
+                                <%= user.username %>
+                            </p>
+                        </div>
+                        <a href="/message/<%= user.id %>" class="text-blue-600 hover:text-blue-800">
+                            <i class="fas fa-comment-dots text-xl"></i> </a>
+                    </div>
+                    <% }) %>
+            </div>
+
+            <!-- Footer profil utilisateur connecté -->
+            <div class="p-4 border-t border-white/40 bg-white/30 backdrop-blur-sm">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div
+                            class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md">
+                        </div>
+                        <div
+                            class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white online-dot">
+                        </div>
+                    </div>
+                    <p>
+                        <%= username %>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+</body>
+
+</html>
