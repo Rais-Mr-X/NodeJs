@@ -1,0 +1,10 @@
+plan de formation
+bases de js
+introduction node js
+mise en place du serveur express
+moteur de templete ave EJS
+intro au temps réels
+implementation du chat avec socket.io
+gestion des utilisateurs
+fonctionnalités avancées du chat
+

@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CHAT INSTATANEE - Salon de discussion</title>
+    <title>CHAT INSTANTANE - Salon de discussion</title>
     <link rel="stylesheet" href="/css/output.css">
     <style>
-        /* Styles personnalisés supplémentaires */
+        /* Styles personnalises supplementaires */
         .scrollbar-custom::-webkit-scrollbar {
             width: 6px;
         }
@@ -21,13 +21,6 @@
         .scrollbar-custom::-webkit-scrollbar-thumb:hover {
             background: #555;
         }
-        .animation-pulse {
-            animation: pulse 1.5s ease-in-out infinite;
-        }
-        @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
         .message-appear {
             animation: appear 0.3s ease-out;
         }
@@ -41,16 +34,33 @@
                 transform: translateY(0);
             }
         }
+        .message-bubble {
+            transition: all 0.2s ease;
+        }
+        .message-bubble:hover {
+            transform: scale(1.02);
+        }
+        .message-gradient-sent {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+        .message-gradient-received {
+            background: white;
+        }
+        .fichier-item {
+            transition: all 0.2s ease;
+        }
+        .fichier-item:hover {
+            background: #f3f4f6;
+        }
     </style>
 </head>
 <body class="bg-gray-100 h-screen flex flex-col overflow-hidden">
     
     <%
-        // Récupérer le nom d'utilisateur depuis l'URL
-        const nomUtilisateur = locals.nomUtilisateur || req.query.nom || 'Invité';
+        const nomUtilisateur = locals.nomUtilisateur || req.query.nom || 'Invite';
     %>
     
-    <!-- En-tête principal -->
+    <!-- En-tete principal -->
     <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg">
         <div class="container mx-auto px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-3">
@@ -60,8 +70,8 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-xl font-bold">CHAT INSTATANEE</h1>
-                    <p class="text-xs text-blue-100" id="statutConnexion">🟢 Connecté en tant que <strong><%= nomUtilisateur %></strong></p>
+                    <h1 class="text-xl font-bold">CHAT INSTANTANE</h1>
+                    <p class="text-xs text-blue-100" id="statutConnexion">Connecte en tant que <strong><%= nomUtilisateur %></strong></p>
                 </div>
             </div>
             <div class="flex items-center space-x-3">
@@ -70,7 +80,7 @@
                     <div class="text-sm font-semibold" id="compteurEnLigne">0 personnes</div>
                 </div>
                 <a href="/" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all duration-300 text-sm">
-                    🚪 Quitter
+                    Quitter
                 </a>
             </div>
         </div>
@@ -78,25 +88,24 @@
     
     <div class="flex flex-1 overflow-hidden">
         
-        <!-- Barre latérale gauche : Liste des contacts et groupes -->
+        <!-- Barre laterale gauche -->
         <aside class="w-80 bg-white border-r-2 border-gray-200 flex flex-col shadow-lg z-10">
             
-            <!-- Onglets : Contacts / Groupes -->
+            <!-- Onglets -->
             <div class="flex border-b-2 border-gray-200">
                 <button id="ongletContacts" class="flex-1 py-3 font-semibold text-gray-700 hover:bg-gray-50 transition-colors border-b-2 border-blue-500 text-blue-600">
-                    👥 Contacts
+                    Contacts
                 </button>
                 <button id="ongletGroupes" class="flex-1 py-3 font-semibold text-gray-700 hover:bg-gray-50 transition-colors">
-                    👥 Groupes
+                    Groupes
                 </button>
             </div>
             
-            <!-- Liste des contacts (utilisateurs en ligne) -->
+            <!-- Liste des contacts -->
             <div id="listeContacts" class="flex-1 overflow-y-auto scrollbar-custom">
                 <div class="p-3">
-                    <div class="text-xs text-gray-500 uppercase mb-2 px-3">👤 En ligne maintenant</div>
+                    <div class="text-xs text-gray-500 uppercase mb-2 px-3">En ligne maintenant</div>
                     <div id="utilisateursConnectes" class="space-y-1">
-                        <!-- Les utilisateurs seront ajoutés dynamiquement ici -->
                         <div class="text-center text-gray-400 py-4">Chargement...</div>
                     </div>
                 </div>
@@ -105,24 +114,22 @@
             <!-- Liste des groupes -->
             <div id="listeGroupes" class="flex-1 overflow-y-auto scrollbar-custom hidden">
                 <div class="p-3">
-                    <div class="text-xs text-gray-500 uppercase mb-2 px-3">💬 Groupes disponibles</div>
+                    <div class="text-xs text-gray-500 uppercase mb-2 px-3">Groupes disponibles</div>
                     <div id="groupesListe" class="space-y-1">
-                        <!-- Les groupes seront ajoutés dynamiquement -->
                         <div class="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-blue-50 transition-colors groupe-item" data-groupe="general">
                             <div class="flex items-center justify-between">
                                 <div>
-                                    <div class="font-semibold text-gray-800"># Général</div>
-                                    <div class="text-xs text-gray-500">Discussion générale</div>
+                                    <div class="font-semibold text-gray-800"># General</div>
+                                    <div class="text-xs text-gray-500">Discussion generale</div>
                                 </div>
                                 <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">0 en ligne</span>
                             </div>
                         </div>
                     </div>
                     
-                    <!-- Formulaire pour créer un nouveau groupe -->
                     <div class="mt-4 pt-4 border-t-2 border-gray-200">
                         <button id="btnNouveauGroupe" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors">
-                            ➕ Créer un nouveau groupe
+                            Creer un nouveau groupe
                         </button>
                     </div>
                 </div>
@@ -136,7 +143,7 @@
                     </div>
                     <div class="flex-1">
                         <div class="font-semibold text-gray-800"><%= nomUtilisateur %></div>
-                        <div class="text-xs text-gray-500" id="monStatut">🟢 En ligne</div>
+                        <div class="text-xs text-gray-500" id="monStatut">En ligne</div>
                     </div>
                 </div>
             </div>
@@ -145,15 +152,15 @@
         <!-- Zone principale de chat -->
         <main class="flex-1 flex flex-col bg-gray-50">
             
-            <!-- En-tête de la conversation actuelle -->
+            <!-- En-tete de la conversation actuelle -->
             <div class="bg-white border-b-2 border-gray-200 px-6 py-3 shadow-sm">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-semibold text-gray-800" id="titreConversation"># Général</h2>
-                        <p class="text-xs text-gray-500" id="sousTitreConversation">Discussion générale</p>
+                        <h2 class="text-lg font-semibold text-gray-800" id="titreConversation"># General</h2>
+                        <p class="text-xs text-gray-500" id="sousTitreConversation">Discussion generale</p>
                     </div>
                     <div id="indicatifEcriture" class="text-sm text-gray-500 italic hidden">
-                        <span id="personneEcrit"></span> est en train d'écrire...
+                        <span id="personneEcrit"></span> est en train d'ecrire...
                     </div>
                 </div>
             </div>
@@ -161,779 +168,728 @@
             <!-- Zone d'affichage des messages -->
             <div id="zoneMessages" class="flex-1 overflow-y-auto p-6 scrollbar-custom">
                 <div id="messagesContainer" class="space-y-3">
-                    <!-- Les messages seront affichés ici dynamiquement -->
                     <div class="text-center text-gray-400 py-8">
-                        💬 Aucun message pour le moment. Commencez la discussion !
+                        Aucun message pour le moment. Commencez la discussion.
                     </div>
                 </div>
             </div>
             
             <!-- Zone de saisie du message -->
             <div class="bg-white border-t-2 border-gray-200 p-4">
-                <form id="formMessage" class="flex items-end space-x-2">
-                    <div class="flex-1">
-                        <textarea 
-                            id="texteMessage" 
-                            rows="2"
-                            placeholder="Écrivez votre message ici..." 
-                            class="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none transition-all duration-300"
-                        ></textarea>
+                <form id="formMessage" class="flex flex-col space-y-3">
+                    <div class="flex items-end space-x-2">
+                        <div class="flex-1">
+                            <textarea 
+                                id="texteMessage" 
+                                rows="2"
+                                placeholder="Ecrivez votre message ici..." 
+                                class="w-full px-4 py-2 border-2 border-gray-300 rounded-xl focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 resize-none transition-all duration-300"
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-2 px-6 rounded-xl hover:from-blue-700 hover:to-blue-800 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                            Envoyer
+                        </button>
                     </div>
-                    <button type="submit" class="bg-gradient-to-r from-blue-600 to-blue-700 text-white font-bold py-2 px-6 rounded-xl hover:from-blue-700 hover:to-blue-800 transform hover:scale-105 transition-all duration-300 shadow-lg">
-                        Envoyer
-                        <span class="ml-1">📤</span>
-                    </button>
+                    
+                    <div class="flex items-center space-x-2">
+                        <label for="fichierInput" class="cursor-pointer bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-lg transition-colors flex items-center space-x-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/>
+                            </svg>
+                            <span>Joindre un fichier</span>
+                        </label>
+                        <input type="file" id="fichierInput" class="hidden" accept="image/*,.pdf,.doc,.docx,.txt,.zip">
+                        <span id="fichierSelectionne" class="text-sm text-gray-500"></span>
+                    </div>
                 </form>
+
                 <div class="text-xs text-gray-400 mt-2 flex justify-between">
-                    <span>💡 Appuyez sur Entrée pour envoyer</span>
-                    <span>🔒 Messages privés et sécurisés</span>
+                    <span>Appuyez sur Entree pour envoyer</span>
+                    <span>Messages prives et securises</span>
                 </div>
             </div>
         </main>
     </div>
     
-    <!-- Script Socket.io et logique client -->
     <script src="/socket.io/socket.io.js"></script>
-<script>
-    // ========== INITIALISATION ==========
-    const socket = io();
-    const monNom = '<%= nomUtilisateur %>';
-    let conversationActuelle = {
-        type: 'groupe',
-        nom: 'general',
-        destinataire: null
-    };
-    let tousLesUtilisateurs = [];
-    let tousLesGroupes = [];
-    let historiqueMessagesLocal = [];
-    let timeoutEcriture;
-    
-    // Éléments DOM
-    const zoneMessages = document.getElementById('zoneMessages');
-    const messagesContainer = document.getElementById('messagesContainer');
-    const texteMessage = document.getElementById('texteMessage');
-    const formMessage = document.getElementById('formMessage');
-    const titreConversation = document.getElementById('titreConversation');
-    const sousTitreConversation = document.getElementById('sousTitreConversation');
-    const indicatifEcriture = document.getElementById('indicatifEcriture');
-    const personneEcrit = document.getElementById('personneEcrit');
-    const utilisateursConnectesDiv = document.getElementById('utilisateursConnectes');
-    const ongletContacts = document.getElementById('ongletContacts');
-    const ongletGroupes = document.getElementById('ongletGroupes');
-    const listeContacts = document.getElementById('listeContacts');
-    const listeGroupes = document.getElementById('listeGroupes');
-    const btnNouveauGroupe = document.getElementById('btnNouveauGroupe');
-    const compteurEnLigne = document.getElementById('compteurEnLigne');
-    
-    // ========== CONNEXION ==========
-    socket.emit('utilisateurConnecte', { nomUtilisateur: monNom });
-    
-    // Gestion d'erreur de connexion
-    socket.on('erreurConnexion', (data) => {
-        alert(data.message);
-        window.location.href = '/';
-    });
-    
-    // ========== HISTORIQUE ==========
-    socket.on('historiqueComplet', (data) => {
-        historiqueMessagesLocal = data.historique;
-        tousLesGroupes = data.groupes;
-        afficherListeGroupes();
-        
-        // Afficher le groupe général par défaut
-        setTimeout(() => {
-            changerConversationGroupe('general');
-        }, 500);
-    });
-    
-    // ========== COMPTEUR EN LIGNE ==========
-    socket.on('compteurEnLigne', (nombre) => {
-        if (compteurEnLigne) {
-            compteurEnLigne.innerHTML = `${nombre} personne${nombre > 1 ? 's' : ''}`;
-        }
-    });
-    
-    // ========== GESTION DES UTILISATEURS ==========
-    socket.on('miseAJourUtilisateurs', (utilisateurs) => {
-        tousLesUtilisateurs = utilisateurs;
-        afficherListeUtilisateurs(utilisateurs);
-    });
-    
-    socket.on('nouvelUtilisateur', (data) => {
-        ajouterNotification(`${data.nom} a rejoint le chat !`, 'success');
-    });
-    
-    socket.on('utilisateurDeconnecte', (data) => {
-        ajouterNotification(`${data.nom} a quitté le chat`, 'info');
-        // Recharger la conversation actuelle si c'était avec cette personne
-        if (conversationActuelle.type === 'prive' && conversationActuelle.nom === data.nom) {
-            ajouterNotification(`⚠️ ${data.nom} n'est plus disponible`, 'warning');
-        }
-    });
-    
-    // ========== AFFICHAGE DE LA LISTE DES UTILISATEURS ==========
-    function afficherListeUtilisateurs(utilisateurs) {
-        const utilisateursFiltres = utilisateurs.filter(u => u.nom !== monNom);
-        
-        if (utilisateursFiltres.length === 0) {
-            utilisateursConnectesDiv.innerHTML = `
-                <div class="text-center text-gray-400 py-4">
-                    👤 Aucun autre utilisateur connecté
-                </div>
-            `;
-            return;
-        }
-        
-        utilisateursConnectesDiv.innerHTML = utilisateursFiltres.map(utilisateur => `
-            <div class="contact-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-blue-50" data-nom="${utilisateur.nom}">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="relative">
-                            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">
-                                ${utilisateur.nom.charAt(0).toUpperCase()}
-                            </div>
-                            <span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full status-online-dot"></span>
-                        </div>
-                        <div>
-                            <div class="font-semibold text-gray-800">${utilisateur.nom}</div>
-                            <div class="text-xs text-green-600">🟢 En ligne</div>
-                        </div>
-                    </div>
-                    <div class="text-xs text-gray-400">
-                        💬
-                    </div>
-                </div>
-            </div>
-        `).join('');
-        
-        // Ajouter les événements de clic
-        document.querySelectorAll('.contact-item').forEach(el => {
-            el.addEventListener('click', () => {
-                const nom = el.dataset.nom;
-                changerConversationPrivee(nom);
-            });
-        });
-    }
-    
-    // ========== AFFICHAGE DES GROUPES ==========
-    function afficherListeGroupes() {
-        if (!tousLesGroupes || tousLesGroupes.length === 0) return;
-        
-        const groupesListeDiv = document.getElementById('groupesListe');
-        
-        groupesListeDiv.innerHTML = tousLesGroupes.map(groupe => `
-            <div class="groupe-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-blue-50 mb-2" data-groupe="${groupe.id}">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="font-semibold text-gray-800"># ${groupe.nom}</div>
-                        <div class="text-xs text-gray-500">${groupe.membres.length} membre(s)</div>
-                    </div>
-                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">💬</span>
-                </div>
-            </div>
-        `).join('');
-        
-        // Ajouter la section pour rejoindre un groupe
-        groupesListeDiv.innerHTML += `
-            <div class="mt-4 pt-4 border-t-2 border-gray-200">
-                <div class="text-xs text-gray-500 mb-2">🔗 Rejoindre un groupe existant</div>
-                <div class="flex gap-2">
-                    <input type="text" id="nomGroupeRejoindre" placeholder="Nom du groupe" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                    <button id="btnRejoindreGroupe" class="bg-green-500 text-white px-3 py-2 rounded-lg text-sm hover:bg-green-600 transition-colors">
-                        Rejoindre
-                    </button>
-                </div>
-            </div>
-        `;
-        
-        // Événements pour les groupes
-        document.querySelectorAll('.groupe-item').forEach(el => {
-            el.addEventListener('click', () => {
-                const groupeId = el.dataset.groupe;
-                const groupe = tousLesGroupes.find(g => g.id === groupeId);
-                if (groupe) {
-                    changerConversationGroupe(groupe.id);
-                }
-            });
-        });
-        
-        // Événement pour rejoindre un groupe
-        const btnRejoindre = document.getElementById('btnRejoindreGroupe');
-        if (btnRejoindre) {
-            btnRejoindre.addEventListener('click', () => {
-                const nomGroupe = document.getElementById('nomGroupeRejoindre').value;
-                if (nomGroupe) {
-                    socket.emit('rejoindreGroupe', {
-                        groupeId: nomGroupe.toLowerCase().replace(/\s/g, '_'),
-                        utilisateur: monNom
-                    });
-                }
-            });
-        }
-    }
-    
-    // Mise à jour des groupes
-    socket.on('miseAJourGroupes', (groupes) => {
-        tousLesGroupes = groupes;
-        afficherListeGroupes();
-    });
-    
-    // Groupe créé avec succès
-    socket.on('groupeCree', (data) => {
-        if (data.succes) {
-            ajouterNotification(`Groupe "${data.groupe.nom}" créé !`, 'success');
-            changerConversationGroupe(data.groupe.id);
-        }
-    });
-    
-    socket.on('groupeRejoint', (data) => {
-        if (data.succes) {
-            ajouterNotification(`Vous avez rejoint "${data.groupe.nom}" !`, 'success');
-            changerConversationGroupe(data.groupe.id);
-        }
-    });
-    
-    socket.on('erreurGroupe', (data) => {
-        ajouterNotification(data.message, 'error');
-    });
-    
-    // ========== CHANGER DE CONVERSATION ==========
-    function changerConversationPrivee(destinataire) {
-        conversationActuelle = {
-            type: 'prive',
-            nom: destinataire,
-            destinataire: destinataire
-        };
-        
-        titreConversation.innerHTML = `💬 ${destinataire}`;
-        sousTitreConversation.innerHTML = 'Conversation privée';
-        
-        // Mettre en surbrillance
-        document.querySelectorAll('.contact-item').forEach(el => {
-            el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
-            if (el.dataset.nom === destinataire) {
-                el.classList.add('bg-blue-100', 'border-l-4', 'border-blue-500');
-            }
-        });
-        
-        document.querySelectorAll('.groupe-item').forEach(el => {
-            el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
-        });
-        
-        socket.emit('changerConversation', {
-            type: 'prive',
-            destinataire: destinataire
-        });
-        
-        afficherMessagesPrives(destinataire);
-    }
-    
-    function changerConversationGroupe(groupeId) {
-        const groupe = tousLesGroupes.find(g => g.id === groupeId);
-        if (!groupe) return;
-        
-        conversationActuelle = {
+    <script>
+        // ========== INITIALISATION ==========
+        const socket = io();
+        const monNom = '<%= nomUtilisateur %>';
+        let conversationActuelle = {
             type: 'groupe',
-            nom: groupeId,
+            nom: 'general',
             destinataire: null
         };
+        let tousLesUtilisateurs = [];
+        let tousLesGroupes = [];
+        let historiqueMessagesLocal = [];
+        let timeoutEcriture;
+        let fichierEnAttente = null;
         
-        titreConversation.innerHTML = `# ${groupe.nom}`;
-        sousTitreConversation.innerHTML = `${groupe.membres.length} membre(s) • Groupe`;
+        // Elements DOM
+        const zoneMessages = document.getElementById('zoneMessages');
+        const messagesContainer = document.getElementById('messagesContainer');
+        const texteMessage = document.getElementById('texteMessage');
+        const formMessage = document.getElementById('formMessage');
+        const titreConversation = document.getElementById('titreConversation');
+        const sousTitreConversation = document.getElementById('sousTitreConversation');
+        const indicatifEcriture = document.getElementById('indicatifEcriture');
+        const personneEcrit = document.getElementById('personneEcrit');
+        const utilisateursConnectesDiv = document.getElementById('utilisateursConnectes');
+        const ongletContacts = document.getElementById('ongletContacts');
+        const ongletGroupes = document.getElementById('ongletGroupes');
+        const listeContacts = document.getElementById('listeContacts');
+        const listeGroupes = document.getElementById('listeGroupes');
+        const btnNouveauGroupe = document.getElementById('btnNouveauGroupe');
+        const compteurEnLigne = document.getElementById('compteurEnLigne');
+        const fichierInput = document.getElementById('fichierInput');
+        const fichierSelectionne = document.getElementById('fichierSelectionne');
         
-        // Mettre en surbrillance
-        document.querySelectorAll('.groupe-item').forEach(el => {
-            el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
-            if (el.dataset.groupe === groupeId) {
-                el.classList.add('bg-blue-100', 'border-l-4', 'border-blue-500');
+        // ========== CONNEXION ==========
+        socket.emit('utilisateurConnecte', { nomUtilisateur: monNom });
+        
+        socket.on('erreurConnexion', (data) => {
+            alert(data.message);
+            window.location.href = '/';
+        });
+        
+        // ========== HISTORIQUE ==========
+        socket.on('historiqueComplet', (data) => {
+            historiqueMessagesLocal = data.historique;
+            tousLesGroupes = data.groupes;
+            afficherListeGroupes();
+            
+            setTimeout(() => {
+                changerConversationGroupe('general');
+            }, 500);
+        });
+        
+        // ========== COMPTEUR EN LIGNE ==========
+        socket.on('compteurEnLigne', (nombre) => {
+            if (compteurEnLigne) {
+                compteurEnLigne.innerHTML = `${nombre} personne${nombre > 1 ? 's' : ''}`;
             }
         });
         
-        document.querySelectorAll('.contact-item').forEach(el => {
-            el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
+        // ========== GESTION DES UTILISATEURS ==========
+        socket.on('miseAJourUtilisateurs', (utilisateurs) => {
+            tousLesUtilisateurs = utilisateurs;
+            afficherListeUtilisateurs(utilisateurs);
         });
         
-        socket.emit('changerConversation', {
-            type: 'groupe',
-            nomGroupe: groupeId
+        socket.on('nouvelUtilisateur', (data) => {
+            ajouterNotification(`${data.nom} a rejoint le chat.`, 'success');
         });
         
-        afficherMessagesGroupe(groupeId);
-    }
-    
-    // ========== AFFICHAGE DES MESSAGES ==========
-    function afficherMessagesPrives(destinataire) {
-        const messagesConversation = historiqueMessagesLocal.filter(msg => 
-            msg.type === 'prive' && 
-            ((msg.expediteur === monNom && msg.destinataire === destinataire) ||
-             (msg.expediteur === destinataire && msg.destinataire === monNom))
-        );
-        
-        if (messagesConversation.length === 0) {
-            messagesContainer.innerHTML = `
-                <div class="text-center text-gray-400 py-8">
-                    🔒 Aucun message privé avec ${destinataire}
-                    <br>
-                    <span class="text-sm">Envoyez un premier message pour commencer la discussion !</span>
-                </div>
-            `;
-            return;
-        }
-        
-        afficherMessages(messagesConversation);
-        
-        // Marquer comme lus
-        socket.emit('marquerCommeLu', {
-            expediteur: destinataire,
-            destinataire: monNom
+        socket.on('utilisateurDeconnecte', (data) => {
+            ajouterNotification(`${data.nom} a quitte le chat.`, 'info');
+            if (conversationActuelle.type === 'prive' && conversationActuelle.nom === data.nom) {
+                ajouterNotification(`${data.nom} n'est plus disponible.`, 'warning');
+            }
         });
-    }
-    
-    function afficherMessagesGroupe(groupeId) {
-        const groupe = tousLesGroupes.find(g => g.id === groupeId);
-        if (!groupe) return;
         
-        const messagesGroupe = historiqueMessagesLocal.filter(msg => 
-            msg.type === 'groupe' && msg.groupe === groupe.nom
-        );
-        
-        if (messagesGroupe.length === 0) {
-            messagesContainer.innerHTML = `
-                <div class="text-center text-gray-400 py-8">
-                    💬 Aucun message dans #${groupe.nom}
-                    <br>
-                    <span class="text-sm">Soyez le premier à écrire !</span>
-                </div>
-            `;
-            return;
-        }
-        
-        afficherMessages(messagesGroupe);
-    }
-    
-    function afficherMessages(messages) {
-        messagesContainer.innerHTML = messages.map(msg => {
-            if (msg.type === 'systeme') {
-                return `
-                    <div class="text-center text-gray-500 text-sm my-2">
-                        <em>${msg.message}</em>
+        // ========== AFFICHAGE DE LA LISTE DES UTILISATEURS ==========
+        function afficherListeUtilisateurs(utilisateurs) {
+            const utilisateursFiltres = utilisateurs.filter(u => u.nom !== monNom);
+            
+            if (utilisateursFiltres.length === 0) {
+                utilisateursConnectesDiv.innerHTML = `
+                    <div class="text-center text-gray-400 py-4">
+                        Aucun autre utilisateur connecte
                     </div>
                 `;
+                return;
             }
             
-            const estMonMessage = msg.expediteur === monNom;
-            return `
-                <div class="message-appear flex ${estMonMessage ? 'justify-end' : 'justify-start'}">
-                    <div class="message-bubble max-w-xs lg:max-w-md ${estMonMessage ? 'message-gradient-sent text-white' : 'message-gradient-received text-gray-800 border border-gray-200'} rounded-2xl px-4 py-2 shadow-md">
-                        ${!estMonMessage ? `<div class="text-xs font-semibold text-blue-600 mb-1">${msg.expediteur}</div>` : ''}
-                        <div class="text-sm break-words">${escapeHtml(msg.message)}</div>
-                        <div class="text-xs ${estMonMessage ? 'text-blue-100' : 'text-gray-400'} mt-1 flex justify-end items-center space-x-1">
-                            <span>${msg.date}</span>
-                            ${msg.type === 'prive' && msg.expediteur === monNom ? 
-                                `<span>${msg.lu ? '✓✓' : '✓'}</span>` : ''}
+            utilisateursConnectesDiv.innerHTML = utilisateursFiltres.map(utilisateur => `
+                <div class="contact-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-blue-50" data-nom="${utilisateur.nom}">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="relative">
+                                <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold">
+                                    ${utilisateur.nom.charAt(0).toUpperCase()}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-semibold text-gray-800">${utilisateur.nom}</div>
+                                <div class="text-xs text-green-600">En ligne</div>
+                            </div>
                         </div>
                     </div>
                 </div>
-            `;
-        }).join('');
-        
-        // Défiler vers le bas
-        setTimeout(() => {
-            zoneMessages.scrollTop = zoneMessages.scrollHeight;
-        }, 100);
-    }
-    
-// ========== ENVOI DE MESSAGES (CORRIGÉ) ==========
-formMessage.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const message = texteMessage.value.trim();
-    
-    if (message === '') return;
-    
-    if (conversationActuelle.type === 'prive') {
-        // Envoi du message privé - l'expéditeur ne reçoit pas son propre message
-        socket.emit('messagePrive', {
-            destinataire: conversationActuelle.nom,
-            message: message,
-            expediteur: monNom
-        });
-        
-        // Ajout local immédiat pour l'expéditeur (pour un affichage instantané)
-        const nouveauMessage = {
-            id: Date.now(),
-            expediteur: monNom,
-            destinataire: conversationActuelle.nom,
-            message: message,
-            date: new Date().toLocaleString(),
-            lu: false,
-            type: 'prive',
-            estMonMessage: true
-        };
-        
-        historiqueMessagesLocal.push(nouveauMessage);
-        afficherMessagesPrives(conversationActuelle.nom);
-        
-    } else if (conversationActuelle.type === 'groupe') {
-        // Vérifier d'abord si l'utilisateur est membre du groupe
-        const groupe = tousLesGroupes.find(g => g.id === conversationActuelle.nom);
-        
-        if (!groupe || !groupe.membres.includes(monNom)) {
-            ajouterNotification('Vous n\'êtes pas membre de ce groupe !', 'error');
-            return;
-        }
-        
-        // Envoi du message de groupe
-        socket.emit('messageGroupe', {
-            nomGroupe: conversationActuelle.nom,
-            message: message,
-            expediteur: monNom
-        });
-        
-        // Ajout local immédiat pour l'expéditeur
-        const nouveauMessage = {
-            id: Date.now(),
-            expediteur: monNom,
-            message: message,
-            date: new Date().toLocaleString(),
-            lu: false,
-            type: 'groupe',
-            groupe: groupe ? groupe.nom : conversationActuelle.nom,
-            estMonMessage: true
-        };
-        
-        historiqueMessagesLocal.push(nouveauMessage);
-        afficherMessagesGroupe(conversationActuelle.nom);
-    }
-    
-    texteMessage.value = '';
-    texteMessage.style.height = 'auto';
-});
-
-// ========== RÉCEPTION DE MESSAGES PRIVÉS (CORRIGÉ) ==========
-socket.on('confirmationEnvoi', (data) => {
-    // L'expéditeur reçoit la confirmation que son message a été envoyé
-    // Mais on a déjà ajouté le message localement, donc on ne fait rien de plus
-    console.log('Message envoyé à', data.destinataire);
-});
-
-socket.on('messageRecu', (data) => {
-    // Ceci est uniquement pour le DESTINATAIRE
-    // L'expéditeur ne reçoit PAS cet événement
-    if (data.estMonMessage === false) {
-        historiqueMessagesLocal.push(data);
-        
-        if (conversationActuelle.type === 'prive' && 
-            ((data.expediteur === conversationActuelle.nom && data.destinataire === monNom))) {
-            afficherMessagesPrives(conversationActuelle.nom);
-            ajouterNotification(`Message de ${data.expediteur}`, 'message');
-        }
-    }
-});
-
-socket.on('messageGroupeRecu', (data) => {
-    // Ajouter à l'historique
-    historiqueMessagesLocal.push(data);
-    
-    // Vérifier si l'utilisateur est dans la bonne conversation
-    if (conversationActuelle.type === 'groupe') {
-        const groupe = tousLesGroupes.find(g => g.id === conversationActuelle.nom);
-        if (groupe && data.groupe === groupe.nom) {
-            afficherMessagesGroupe(conversationActuelle.nom);
-        }
-    }
-    
-    // Notification pour les messages des autres (sauf les messages système et les siens)
-    if (data.expediteur !== monNom && data.type !== 'systeme') {
-        const groupe = tousLesGroupes.find(g => g.nom === data.groupe);
-        if (groupe && groupe.membres.includes(monNom)) {
-            ajouterNotification(`${data.expediteur} dans ${data.groupe}`, 'message');
-        }
-    }
-});
-
-// ========== CHANGER DE CONVERSATION GROUPE (AVEC VÉRIFICATION) ==========
-function changerConversationGroupe(groupeId) {
-    const groupe = tousLesGroupes.find(g => g.id === groupeId);
-    
-    // VÉRIFICATION CRITIQUE : L'utilisateur est-il membre du groupe ?
-    if (!groupe || !groupe.membres.includes(monNom)) {
-        ajouterNotification(`Vous n'êtes pas membre du groupe "${groupe ? groupe.nom : groupeId}" !`, 'error');
-        return;
-    }
-    
-    conversationActuelle = {
-        type: 'groupe',
-        nom: groupeId,
-        destinataire: null
-    };
-    
-    titreConversation.innerHTML = `# ${groupe.nom}`;
-    sousTitreConversation.innerHTML = `${groupe.membres.length} membre(s) • ${groupe.estPrive ? '🔒 Groupe privé' : '🌍 Groupe public'}`;
-    
-    // Mettre en surbrillance
-    document.querySelectorAll('.groupe-item').forEach(el => {
-        el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
-        if (el.dataset.groupe === groupeId) {
-            el.classList.add('bg-blue-100', 'border-l-4', 'border-blue-500');
-        }
-    });
-    
-    document.querySelectorAll('.contact-item').forEach(el => {
-        el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
-    });
-    
-    socket.emit('changerConversation', {
-        type: 'groupe',
-        nomGroupe: groupeId
-    });
-    
-    afficherMessagesGroupe(groupeId);
-}
-
-// ========== AFFICHAGE DES GROUPES (AVEC INDICATEUR PUBLIC/PRIVÉ) ==========
-function afficherListeGroupes() {
-    if (!tousLesGroupes || tousLesGroupes.length === 0) return;
-    
-    const groupesListeDiv = document.getElementById('groupesListe');
-    
-    // Filtrer pour n'afficher que les groupes où l'utilisateur est membre
-    // et les groupes publics (pour les rejoindre)
-    const mesGroupes = tousLesGroupes.filter(g => g.membres.includes(monNom));
-    const groupesPublics = tousLesGroupes.filter(g => !g.estPrive && !g.membres.includes(monNom));
-    
-    let html = '';
-    
-    // Mes groupes
-    if (mesGroupes.length > 0) {
-        html += `<div class="text-xs text-gray-500 uppercase mb-2 px-3">📁 Mes groupes</div>`;
-        html += mesGroupes.map(groupe => `
-            <div class="groupe-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-blue-50 mb-2" data-groupe="${groupe.id}">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="font-semibold text-gray-800"># ${groupe.nom}</div>
-                        <div class="text-xs text-gray-500">${groupe.membres.length} membre(s) ${groupe.estPrive ? '🔒' : '🌍'}</div>
-                    </div>
-                    <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">✓ Membre</span>
-                </div>
-            </div>
-        `).join('');
-    }
-    
-    // Groupes publics disponibles
-    if (groupesPublics.length > 0) {
-        html += `<div class="text-xs text-gray-500 uppercase mt-4 mb-2 px-3">🌍 Groupes publics disponibles</div>`;
-        html += groupesPublics.map(groupe => `
-            <div class="groupe-public-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-green-50 mb-2 bg-gray-50" data-groupe="${groupe.id}">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="font-semibold text-gray-800"># ${groupe.nom}</div>
-                        <div class="text-xs text-gray-500">${groupe.membres.length} membre(s)</div>
-                    </div>
-                    <button class="rejoindre-groupe-btn bg-green-500 text-white px-3 py-1 rounded-lg text-xs hover:bg-green-600 transition-colors" data-groupe="${groupe.id}">
-                        Rejoindre
-                    </button>
-                </div>
-            </div>
-        `).join('');
-    }
-    
-    if (html === '') {
-        html = `<div class="text-center text-gray-400 py-4">Aucun groupe disponible</div>`;
-    }
-    
-    // Ajouter la section pour créer un groupe
-    html += `
-        <div class="mt-4 pt-4 border-t-2 border-gray-200">
-            <div class="flex gap-2">
-                <input type="text" id="nomNouveauGroupe" placeholder="Nom du nouveau groupe" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                <select id="typeGroupe" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
-                    <option value="public">🌍 Public</option>
-                    <option value="prive">🔒 Privé</option>
-                </select>
-                <button id="btnCreerGroupe" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition-colors">
-                    Créer
-                </button>
-            </div>
-        </div>
-    `;
-    
-    groupesListeDiv.innerHTML = html;
-    
-    // Événements pour les groupes (mes groupes)
-    document.querySelectorAll('.groupe-item').forEach(el => {
-        el.addEventListener('click', () => {
-            const groupeId = el.dataset.groupe;
-            changerConversationGroupe(groupeId);
-        });
-    });
-    
-    // Événements pour rejoindre un groupe public
-    document.querySelectorAll('.rejoindre-groupe-btn').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const groupeId = btn.dataset.groupe;
-            socket.emit('rejoindreGroupe', {
-                groupeId: groupeId,
-                utilisateur: monNom
-            });
-        });
-    });
-    
-    // Création de groupe
-    const btnCreer = document.getElementById('btnCreerGroupe');
-    if (btnCreer) {
-        btnCreer.addEventListener('click', () => {
-            const nomGroupe = document.getElementById('nomNouveauGroupe').value.trim();
-            const typeGroupe = document.getElementById('typeGroupe').value;
+            `).join('');
             
-            if (nomGroupe) {
-                socket.emit('creerGroupe', {
-                    nomGroupe: nomGroupe,
-                    createur: monNom,
-                    estPrive: typeGroupe === 'prive'
+            document.querySelectorAll('.contact-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    const nom = el.dataset.nom;
+                    changerConversationPrivee(nom);
                 });
-                document.getElementById('nomNouveauGroupe').value = '';
+            });
+        }
+        
+        // ========== AFFICHAGE DES GROUPES ==========
+        function afficherListeGroupes() {
+            if (!tousLesGroupes || tousLesGroupes.length === 0) return;
+            
+            const groupesListeDiv = document.getElementById('groupesListe');
+            
+            const mesGroupes = tousLesGroupes.filter(g => g.membres.includes(monNom));
+            const groupesPublics = tousLesGroupes.filter(g => !g.estPrive && !g.membres.includes(monNom));
+            
+            let html = '';
+            
+            if (mesGroupes.length > 0) {
+                html += `<div class="text-xs text-gray-500 uppercase mb-2 px-3">Mes groupes</div>`;
+                html += mesGroupes.map(groupe => `
+                    <div class="groupe-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-blue-50 mb-2" data-groupe="${groupe.id}">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-semibold text-gray-800"># ${groupe.nom}</div>
+                                <div class="text-xs text-gray-500">${groupe.membres.length} membre(s) ${groupe.estPrive ? 'Prive' : 'Public'}</div>
+                            </div>
+                            <span class="text-xs bg-green-100 text-green-600 px-2 py-1 rounded-full">Membre</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (groupesPublics.length > 0) {
+                html += `<div class="text-xs text-gray-500 uppercase mt-4 mb-2 px-3">Groupes publics disponibles</div>`;
+                html += groupesPublics.map(groupe => `
+                    <div class="groupe-public-item p-3 rounded-lg cursor-pointer transition-all duration-300 hover:bg-green-50 mb-2 bg-gray-50" data-groupe="${groupe.id}">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <div class="font-semibold text-gray-800"># ${groupe.nom}</div>
+                                <div class="text-xs text-gray-500">${groupe.membres.length} membre(s)</div>
+                            </div>
+                            <button class="rejoindre-groupe-btn bg-green-500 text-white px-3 py-1 rounded-lg text-xs hover:bg-green-600 transition-colors" data-groupe="${groupe.id}">
+                                Rejoindre
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            if (html === '') {
+                html = `<div class="text-center text-gray-400 py-4">Aucun groupe disponible</div>`;
+            }
+            
+            html += `
+                <div class="mt-4 pt-4 border-t-2 border-gray-200">
+                    <div class="flex gap-2">
+                        <input type="text" id="nomNouveauGroupe" placeholder="Nom du nouveau groupe" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                        <select id="typeGroupe" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                            <option value="public">Public</option>
+                            <option value="prive">Prive</option>
+                        </select>
+                        <button id="btnCreerGroupe" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition-colors">
+                            Creer
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            groupesListeDiv.innerHTML = html;
+            
+            document.querySelectorAll('.groupe-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    const groupeId = el.dataset.groupe;
+                    changerConversationGroupe(groupeId);
+                });
+            });
+            
+            document.querySelectorAll('.rejoindre-groupe-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const groupeId = btn.dataset.groupe;
+                    socket.emit('rejoindreGroupe', {
+                        groupeId: groupeId,
+                        utilisateur: monNom
+                    });
+                });
+            });
+            
+            const btnCreer = document.getElementById('btnCreerGroupe');
+            if (btnCreer) {
+                btnCreer.addEventListener('click', () => {
+                    const nomGroupe = document.getElementById('nomNouveauGroupe').value.trim();
+                    const typeGroupe = document.getElementById('typeGroupe').value;
+                    
+                    if (nomGroupe) {
+                        socket.emit('creerGroupe', {
+                            nomGroupe: nomGroupe,
+                            createur: monNom,
+                            estPrive: typeGroupe === 'prive'
+                        });
+                        document.getElementById('nomNouveauGroupe').value = '';
+                    }
+                });
+            }
+        }
+        
+        socket.on('miseAJourGroupes', (groupes) => {
+            tousLesGroupes = groupes;
+            afficherListeGroupes();
+        });
+        
+        socket.on('groupeCree', (data) => {
+            if (data.succes) {
+                ajouterNotification(`Groupe "${data.groupe.nom}" cree.`, 'success');
+                changerConversationGroupe(data.groupe.id);
             }
         });
-    }
-}
-
-// ========== GESTION DES INVITATIONS (GROUPES PRIVÉS) ==========
-socket.on('invitationGroupe', (data) => {
-    const confirmer = confirm(`${data.inviteur} vous invite à rejoindre le groupe privé "${data.groupe.nom}". Voulez-vous accepter ?`);
-    
-    if (confirmer) {
-        socket.emit('accepterInvitation', {
-            groupeId: data.groupe.id,
-            utilisateur: monNom
-        });
-    }
-});
-
-socket.on('invitationEnvoyee', (data) => {
-    if (data.succes) {
-        ajouterNotification(`Invitation envoyée à ${data.utilisateur} pour rejoindre ${data.groupe.nom}`, 'success');
-    }
-});
-
-// ========== GESTION DES ERREURS ==========
-socket.on('erreurPermission', (data) => {
-    ajouterNotification(data.message, 'error');
-});
-
-socket.on('erreurGroupe', (data) => {
-    ajouterNotification(data.message, 'error');
-});
-    
-    // ========== INDICATIF D'ÉCRITURE ==========
-    texteMessage.addEventListener('input', () => {
-        clearTimeout(timeoutEcriture);
         
-        socket.emit('estEnTrainDEcrire', {
-            nom: monNom,
-            conversation: conversationActuelle.type === 'prive' ? conversationActuelle.nom : conversationActuelle.nom,
-            destinataire: conversationActuelle.type === 'prive' ? conversationActuelle.nom : null
+        socket.on('groupeRejoint', (data) => {
+            if (data.succes) {
+                ajouterNotification(`Vous avez rejoint "${data.groupe.nom}".`, 'success');
+                changerConversationGroupe(data.groupe.id);
+            }
         });
-    });
-    
-    socket.on('indicatifEcriture', (data) => {
-        if (data.nom !== monNom && data.estEnTrainDEcrire) {
-            personneEcrit.innerHTML = data.nom;
-            indicatifEcriture.classList.remove('hidden');
-        } else if (!data.estEnTrainDEcrire) {
-            indicatifEcriture.classList.add('hidden');
+        
+        // ========== CHANGER DE CONVERSATION ==========
+        function changerConversationPrivee(destinataire) {
+            conversationActuelle = {
+                type: 'prive',
+                nom: destinataire,
+                destinataire: destinataire
+            };
+            
+            titreConversation.innerHTML = `${destinataire}`;
+            sousTitreConversation.innerHTML = 'Conversation privee';
+            
+            document.querySelectorAll('.contact-item').forEach(el => {
+                el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
+                if (el.dataset.nom === destinataire) {
+                    el.classList.add('bg-blue-100', 'border-l-4', 'border-blue-500');
+                }
+            });
+            
+            socket.emit('changerConversation', {
+                type: 'prive',
+                destinataire: destinataire
+            });
+            
+            afficherMessagesPrives(destinataire);
         }
-    });
-    
-    // ========== GROUPES - CRÉATION ==========
-    btnNouveauGroupe.addEventListener('click', () => {
-        const nomGroupe = prompt('Entrez le nom du nouveau groupe:', 'Mon super groupe');
-        if (nomGroupe && nomGroupe.trim()) {
-            socket.emit('creerGroupe', {
-                nomGroupe: nomGroupe.trim(),
-                createur: monNom
+        
+        function changerConversationGroupe(groupeId) {
+            const groupe = tousLesGroupes.find(g => g.id === groupeId);
+            
+            if (!groupe || !groupe.membres.includes(monNom)) {
+                ajouterNotification(`Vous n'etes pas membre du groupe "${groupe ? groupe.nom : groupeId}".`, 'error');
+                return;
+            }
+            
+            conversationActuelle = {
+                type: 'groupe',
+                nom: groupeId,
+                destinataire: null
+            };
+            
+            titreConversation.innerHTML = `# ${groupe.nom}`;
+            sousTitreConversation.innerHTML = `${groupe.membres.length} membre(s) - ${groupe.estPrive ? 'Groupe prive' : 'Groupe public'}`;
+            
+            document.querySelectorAll('.groupe-item').forEach(el => {
+                el.classList.remove('bg-blue-100', 'border-l-4', 'border-blue-500');
+                if (el.dataset.groupe === groupeId) {
+                    el.classList.add('bg-blue-100', 'border-l-4', 'border-blue-500');
+                }
+            });
+            
+            socket.emit('changerConversation', {
+                type: 'groupe',
+                nomGroupe: groupeId
+            });
+            
+            afficherMessagesGroupe(groupeId);
+        }
+        
+        // ========== AFFICHAGE DES MESSAGES ==========
+        function afficherMessagesPrives(destinataire) {
+            const messagesConversation = historiqueMessagesLocal.filter(msg => 
+                msg.type === 'prive' && 
+                ((msg.expediteur === monNom && msg.destinataire === destinataire) ||
+                 (msg.expediteur === destinataire && msg.destinataire === monNom))
+            );
+            
+            if (messagesConversation.length === 0) {
+                messagesContainer.innerHTML = `
+                    <div class="text-center text-gray-400 py-8">
+                        Aucun message prive avec ${destinataire}
+                        <br>
+                        <span class="text-sm">Envoyez un premier message pour commencer la discussion.</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            afficherMessages(messagesConversation);
+            
+            socket.emit('marquerCommeLu', {
+                expediteur: destinataire,
+                destinataire: monNom
             });
         }
-    });
-    
-    // ========== NOTIFICATIONS ==========
-    function ajouterNotification(message, type) {
-        const notification = document.createElement('div');
-        let bgColor = 'bg-blue-500';
-        let icon = 'ℹ️';
         
-        if (type === 'success') {
-            bgColor = 'bg-green-500';
-            icon = '✅';
-        } else if (type === 'error') {
-            bgColor = 'bg-red-500';
-            icon = '❌';
-        } else if (type === 'message') {
-            bgColor = 'bg-blue-500';
-            icon = '💬';
-        } else if (type === 'warning') {
-            bgColor = 'bg-yellow-500';
-            icon = '⚠️';
+        function afficherMessagesGroupe(groupeId) {
+            const groupe = tousLesGroupes.find(g => g.id === groupeId);
+            if (!groupe) return;
+            
+            const messagesGroupe = historiqueMessagesLocal.filter(msg => 
+                msg.type === 'groupe' && msg.groupe === groupe.nom
+            );
+            
+            if (messagesGroupe.length === 0) {
+                messagesContainer.innerHTML = `
+                    <div class="text-center text-gray-400 py-8">
+                        Aucun message dans #${groupe.nom}
+                        <br>
+                        <span class="text-sm">Soyez le premier a ecrire.</span>
+                    </div>
+                `;
+                return;
+            }
+            
+            afficherMessages(messagesGroupe);
         }
         
-        notification.className = `fixed top-20 right-4 ${bgColor} text-white rounded-lg shadow-lg p-4 max-w-sm z-50 transform transition-all duration-300`;
-        notification.style.animation = 'slideIn 0.3s ease-out';
-        notification.innerHTML = `
-            <div class="flex items-start space-x-3">
-                <div class="text-xl">${icon}</div>
-                <div class="flex-1">
-                    <p class="text-sm">${message}</p>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(notification);
+        function afficherMessages(messages) {
+            messagesContainer.innerHTML = messages.map(msg => {
+                if (msg.type === 'systeme') {
+                    return `
+                        <div class="text-center text-gray-500 text-sm my-2">
+                            <em>${escapeHtml(msg.message)}</em>
+                        </div>
+                    `;
+                }
+                
+                const estMonMessage = msg.expediteur === monNom;
+                
+                // Affichage pour les fichiers
+                if (msg.type_message === 'fichier') {
+                    const estImage = msg.type_fichier && msg.type_fichier.startsWith('image/');
+                    
+                    if (estImage) {
+                        return `
+                            <div class="message-appear flex ${estMonMessage ? 'justify-end' : 'justify-start'}">
+                                <div class="message-bubble max-w-xs lg:max-w-md ${estMonMessage ? 'message-gradient-sent text-white' : 'message-gradient-received text-gray-800 border border-gray-200'} rounded-2xl px-4 py-2 shadow-md">
+                                    ${!estMonMessage ? `<div class="text-xs font-semibold text-blue-600 mb-1">${msg.expediteur}</div>` : ''}
+                                    <img src="${msg.fichier_url}" alt="Image" class="max-w-full rounded-lg cursor-pointer" onclick="window.open('${msg.fichier_url}')">
+                                    <div class="text-xs ${estMonMessage ? 'text-blue-100' : 'text-gray-400'} mt-1 flex justify-end items-center space-x-1">
+                                        <span>${msg.date}</span>
+                                        ${msg.type === 'prive' && msg.expediteur === monNom ? 
+                                            `<span>${msg.lu ? 'Lu' : 'Envoye'}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="message-appear flex ${estMonMessage ? 'justify-end' : 'justify-start'}">
+                                <div class="message-bubble max-w-xs lg:max-w-md ${estMonMessage ? 'message-gradient-sent text-white' : 'message-gradient-received text-gray-800 border border-gray-200'} rounded-2xl px-4 py-2 shadow-md">
+                                    ${!estMonMessage ? `<div class="text-xs font-semibold text-blue-600 mb-1">${msg.expediteur}</div>` : ''}
+                                    <div class="flex items-center space-x-2">
+                                        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                        </svg>
+                                        <div class="flex-1">
+                                            <div class="font-semibold">${escapeHtml(msg.nom_fichier)}</div>
+                                            <a href="${msg.fichier_url}" download class="text-xs ${estMonMessage ? 'text-blue-100' : 'text-blue-600'} hover:underline">Telecharger</a>
+                                        </div>
+                                    </div>
+                                    <div class="text-xs ${estMonMessage ? 'text-blue-100' : 'text-gray-400'} mt-1 flex justify-end items-center space-x-1">
+                                        <span>${msg.date}</span>
+                                        ${msg.type === 'prive' && msg.expediteur === monNom ? 
+                                            `<span>${msg.lu ? 'Lu' : 'Envoye'}</span>` : ''}
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }
+                
+                // Message texte
+                return `
+                    <div class="message-appear flex ${estMonMessage ? 'justify-end' : 'justify-start'}">
+                        <div class="message-bubble max-w-xs lg:max-w-md ${estMonMessage ? 'message-gradient-sent text-white' : 'message-gradient-received text-gray-800 border border-gray-200'} rounded-2xl px-4 py-2 shadow-md">
+                            ${!estMonMessage ? `<div class="text-xs font-semibold text-blue-600 mb-1">${msg.expediteur}</div>` : ''}
+                            <div class="text-sm break-words">${escapeHtml(msg.message)}</div>
+                            <div class="text-xs ${estMonMessage ? 'text-blue-100' : 'text-gray-400'} mt-1 flex justify-end items-center space-x-1">
+                                <span>${msg.date}</span>
+                                ${msg.type === 'prive' && msg.expediteur === monNom ? 
+                                    `<span>${msg.lu ? 'Lu' : 'Envoye'}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            setTimeout(() => {
+                zoneMessages.scrollTop = zoneMessages.scrollHeight;
+            }, 100);
+        }
         
-        setTimeout(() => {
-            notification.style.transform = 'translateX(100%)';
-            notification.style.opacity = '0';
-            setTimeout(() => notification.remove(), 300);
-        }, 3000);
-    }
-    
-    // ========== FONCTIONS UTILITAIRES ==========
-    function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-    
-    // ========== ONGLETS ==========
-    ongletContacts.addEventListener('click', () => {
-        ongletContacts.classList.add('border-b-2', 'border-blue-500', 'text-blue-600');
-        ongletGroupes.classList.remove('border-b-2', 'border-blue-500', 'text-blue-600');
-        listeContacts.classList.remove('hidden');
-        listeGroupes.classList.add('hidden');
-    });
-    
-    ongletGroupes.addEventListener('click', () => {
-        ongletGroupes.classList.add('border-b-2', 'border-blue-500', 'text-blue-600');
-        ongletContacts.classList.remove('border-b-2', 'border-blue-500', 'text-blue-600');
-        listeGroupes.classList.remove('hidden');
-        listeContacts.classList.add('hidden');
-    });
-    
-    // Auto-resize textarea
-    texteMessage.addEventListener('input', function() {
-        this.style.height = 'auto';
-        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
-    });
-    
-    // Raccourci Entrée pour envoyer (Shift+Enter pour nouvelle ligne)
-    texteMessage.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+        // ========== ENVOI DE MESSAGES ==========
+        formMessage.addEventListener('submit', async (e) => {
             e.preventDefault();
-            formMessage.dispatchEvent(new Event('submit'));
+            
+            const message = texteMessage.value.trim();
+            
+            if (message === '' && !fichierEnAttente) return;
+            
+            if (conversationActuelle.type === 'prive') {
+                if (fichierEnAttente) {
+                    await envoyerFichier('prive');
+                } else {
+                    envoyerMessageTextePrive(message);
+                }
+            } else if (conversationActuelle.type === 'groupe') {
+                const groupe = tousLesGroupes.find(g => g.id === conversationActuelle.nom);
+                
+                if (!groupe || !groupe.membres.includes(monNom)) {
+                    ajouterNotification('Vous n\'etes pas membre de ce groupe.', 'error');
+                    return;
+                }
+                
+                if (fichierEnAttente) {
+                    await envoyerFichier('groupe');
+                } else {
+                    envoyerMessageTexteGroupe(message);
+                }
+            }
+            
+            texteMessage.value = '';
+            texteMessage.style.height = 'auto';
+            fichierEnAttente = null;
+            fichierSelectionne.textContent = '';
+            fichierInput.value = '';
+        });
+        
+        function envoyerMessageTextePrive(message) {
+            socket.emit('messagePrive', {
+                destinataire: conversationActuelle.nom,
+                message: message,
+                expediteur: monNom
+            });
         }
-    });
-    
-    console.log('Application initialisée avec succès !');
-    console.log(`Connecté en tant que: ${monNom}`);
-</script>
-    
+        
+        function envoyerMessageTexteGroupe(message) {
+            socket.emit('messageGroupe', {
+                nomGroupe: conversationActuelle.nom,
+                message: message,
+                expediteur: monNom
+            });
+        }
+        
+        async function envoyerFichier(type) {
+            const formData = new FormData();
+            formData.append('fichier', fichierEnAttente);
+            
+            try {
+                const response = await fetch('/upload-fichier', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.succes) {
+                    const messageData = {
+                        expediteur: monNom,
+                        fichier_url: data.fichier_url,
+                        nom_fichier: data.nom_fichier,
+                        type_fichier: data.type_fichier
+                    };
+                    
+                    if (type === 'prive') {
+                        messageData.destinataire = conversationActuelle.nom;
+                        socket.emit('messagePrive', messageData);
+                    } else {
+                        messageData.nomGroupe = conversationActuelle.nom;
+                        socket.emit('messageGroupe', messageData);
+                    }
+                    
+                    ajouterNotification(`Fichier envoye: ${data.nom_fichier}`, 'success');
+                } else {
+                    ajouterNotification('Erreur lors de l\'envoi du fichier', 'error');
+                }
+            } catch (error) {
+                console.error('Erreur upload:', error);
+                ajouterNotification('Erreur lors de l\'envoi du fichier', 'error');
+            }
+        }
+        
+        // ========== RECEPTION DE MESSAGES ==========
+        socket.on('confirmationEnvoiPrive', (data) => {
+            historiqueMessagesLocal.push(data);
+            if (conversationActuelle.type === 'prive' && conversationActuelle.nom === data.destinataire) {
+                afficherMessagesPrives(conversationActuelle.nom);
+            }
+        });
+        
+        socket.on('confirmationEnvoiGroupe', (data) => {
+            historiqueMessagesLocal.push(data);
+            if (conversationActuelle.type === 'groupe') {
+                const groupe = tousLesGroupes.find(g => g.id === conversationActuelle.nom);
+                if (groupe && data.groupe === groupe.nom) {
+                    afficherMessagesGroupe(conversationActuelle.nom);
+                }
+            }
+        });
+        
+        socket.on('nouveauMessagePrive', (data) => {
+            historiqueMessagesLocal.push(data);
+            
+            if (conversationActuelle.type === 'prive' && 
+                ((data.expediteur === conversationActuelle.nom && data.destinataire === monNom))) {
+                afficherMessagesPrives(conversationActuelle.nom);
+                ajouterNotification(`Message de ${data.expediteur}`, 'message');
+            }
+        });
+        
+        socket.on('nouveauMessageGroupe', (data) => {
+            historiqueMessagesLocal.push(data);
+            
+            if (conversationActuelle.type === 'groupe') {
+                const groupe = tousLesGroupes.find(g => g.id === conversationActuelle.nom);
+                if (groupe && data.groupe === groupe.nom) {
+                    afficherMessagesGroupe(conversationActuelle.nom);
+                }
+            }
+            
+            if (data.expediteur !== monNom && data.type !== 'systeme') {
+                const groupe = tousLesGroupes.find(g => g.nom === data.groupe);
+                if (groupe && groupe.membres.includes(monNom)) {
+                    ajouterNotification(`${data.expediteur} dans ${data.groupe}`, 'message');
+                }
+            }
+        });
+        
+        // ========== GESTION DES FICHIERS ==========
+        fichierInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                fichierEnAttente = e.target.files[0];
+                fichierSelectionne.textContent = `Fichier selectionne: ${fichierEnAttente.name}`;
+            }
+        });
+        
+        // ========== INDICATIF D'ECRITURE ==========
+        texteMessage.addEventListener('input', () => {
+            clearTimeout(timeoutEcriture);
+            
+            socket.emit('estEnTrainDEcrire', {
+                nom: monNom,
+                conversation: conversationActuelle.type === 'prive' ? conversationActuelle.nom : conversationActuelle.nom,
+                destinataire: conversationActuelle.type === 'prive' ? conversationActuelle.nom : null
+            });
+        });
+        
+        socket.on('indicatifEcriture', (data) => {
+            if (data.nom !== monNom && data.estEnTrainDEcrire) {
+                personneEcrit.innerHTML = data.nom;
+                indicatifEcriture.classList.remove('hidden');
+            } else if (!data.estEnTrainDEcrire) {
+                indicatifEcriture.classList.add('hidden');
+            }
+        });
+        
+        // ========== NOTIFICATIONS ==========
+        function ajouterNotification(message, type) {
+            const notification = document.createElement('div');
+            let bgColor = 'bg-blue-500';
+            
+            if (type === 'success') {
+                bgColor = 'bg-green-500';
+            } else if (type === 'error') {
+                bgColor = 'bg-red-500';
+            } else if (type === 'message') {
+                bgColor = 'bg-blue-500';
+            } else if (type === 'warning') {
+                bgColor = 'bg-yellow-500';
+            }
+            
+            notification.className = `fixed top-20 right-4 ${bgColor} text-white rounded-lg shadow-lg p-4 max-w-sm z-50 transform transition-all duration-300`;
+            notification.style.animation = 'slideIn 0.3s ease-out';
+            notification.innerHTML = `
+                <div class="flex items-start space-x-3">
+                    <div class="flex-1">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(100%)';
+                notification.style.opacity = '0';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+        
+        // ========== FONCTIONS UTILITAIRES ==========
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // ========== ONGLETS ==========
+        ongletContacts.addEventListener('click', () => {
+            ongletContacts.classList.add('border-b-2', 'border-blue-500', 'text-blue-600');
+            ongletGroupes.classList.remove('border-b-2', 'border-blue-500', 'text-blue-600');
+            listeContacts.classList.remove('hidden');
+            listeGroupes.classList.add('hidden');
+        });
+        
+        ongletGroupes.addEventListener('click', () => {
+            ongletGroupes.classList.add('border-b-2', 'border-blue-500', 'text-blue-600');
+            ongletContacts.classList.remove('border-b-2', 'border-blue-500', 'text-blue-600');
+            listeGroupes.classList.remove('hidden');
+            listeContacts.classList.add('hidden');
+        });
+        
+        // Auto-resize textarea
+        texteMessage.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+        
+        // Raccourci Entree pour envoyer
+        texteMessage.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                formMessage.dispatchEvent(new Event('submit'));
+            }
+        });
+        
+        console.log('Application initialisee avec succes');
+        console.log(`Connecte en tant que: ${monNom}`);
+        
+        socket.on('erreurGroupe', (data) => {
+            ajouterNotification(data.message, 'error');
+        });
+        
+        socket.on('erreurPermission', (data) => {
+            ajouterNotification(data.message, 'error');
+        });
+        
+        socket.on('invitationGroupe', (data) => {
+            const confirmer = confirm(`${data.inviteur} vous invite a rejoindre le groupe prive "${data.groupe.nom}". Voulez-vous accepter ?`);
+            
+            if (confirmer) {
+                socket.emit('rejoindreGroupe', {
+                    groupeId: data.groupe.id,
+                    utilisateur: monNom
+                });
+            }
+        });
+        
+        socket.on('invitationEnvoyee', (data) => {
+            if (data.succes) {
+                ajouterNotification(`Invitation envoyee a ${data.utilisateur} pour rejoindre ${data.groupe.nom}`, 'success');
+            }
+        });
+    </script>
 </body>
 </html>

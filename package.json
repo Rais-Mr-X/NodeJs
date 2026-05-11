@@ -17,7 +17,10 @@
     "bootstrap": "^5.3.8",
     "ejs": "^5.0.2",
     "express": "^5.2.1",
-    "socket.io": "^4.8.3"
+    "multer": "^2.1.1",
+    "node-audiorecorder": "^3.0.0",
+    "socket.io": "^4.8.3",
+    "sqlite3": "^6.0.1"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",
